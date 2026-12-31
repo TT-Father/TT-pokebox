@@ -597,6 +597,86 @@
       return meta[id] || { ko: getName(id), types: getTypes(id) };
     }
 
+    async function loadDailyRaids() {
+      try {
+        const res = await fetch("./data/raids.json?t=" + Date.now());
+        if (!res.ok) return;
+        const raw = await res.json();
+        if (!Array.isArray(raw) || !raw.length) return;
+
+        const mapped = raw.map(r => {
+          const m = (r.img || "").match(/\/(\d+)(?:[-_.]|\.png)/);
+          const id = m ? +m[1] : 0;
+          const tierRaw = String(r.tier || "").toLowerCase();
+          const rawName = String(r.name || "");
+          const isMega = tierRaw.includes("mega") || /^mega\s+/i.test(rawName);
+          const isShadow = tierRaw.includes("shadow") || /^shadow\s+/i.test(rawName);
+          const tier = isMega ? "mega" : isShadow ? "shadow" : "legendary";
+
+          const baseKo = (id && (meta[id]?.ko || SEED_NAMES[id])) || rawName.replace(/^(mega|shadow)\s+/i, "");
+          const prefix = isMega ? "메가 " : isShadow ? "그림자 " : "";
+
+          return {
+            id,
+            rawName,
+            isMega,
+            isShadow,
+            name: id ? (prefix + baseKo) : (rawName || "레이드 보스"),
+            tier,
+            status: "active",
+            date: "자동 갱신",
+            types: (r.types || []).map(t => String(t.name || t).toLowerCase()).filter(t => TMAP[t])
+          };
+        }).filter(x => x.id > 0);
+
+        if (!mapped.length) return;
+
+        RAID_BOSSES.length = 0;
+        RAID_BOSSES.push(...mapped);
+        if (tab === "raid" && raidSub === "boss") renderRaid();
+
+        const missing = [...new Set(mapped.filter(x => !meta[x.id]?.ko).map(x => x.id))];
+        if (missing.length) {
+          await Promise.all(missing.map(id => fetchMeta(id)));
+          RAID_BOSSES.forEach(b => {
+            const ko = meta[b.id]?.ko || SEED_NAMES[b.id];
+            if (ko) {
+              const prefix = b.isMega ? "메가 " : b.isShadow ? "그림자 " : "";
+              b.name = prefix + ko;
+            }
+            if ((!b.types || !b.types.length) && meta[b.id]?.types?.length) {
+              b.types = meta[b.id].types;
+            }
+          });
+          if (tab === "raid" && raidSub === "boss") renderRaid();
+        }
+      } catch {}
+    }
+
+    async function loadWeeklyEvents() {
+      try {
+        const res = await fetch("./data/events.json?t=" + Date.now());
+        if (!res.ok) return;
+        const raw = await res.json();
+        const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.events) ? raw.events : []);
+        if (!list.length) return;
+
+        const mapped = list
+          .map(e => ({
+            title: String(e.title || e.name || "").trim(),
+            date: String(e.date || e.schedule || e.period || "자동 갱신").trim(),
+            desc: String(e.desc || e.description || e.summary || "").trim()
+          }))
+          .filter(e => e.title);
+
+        if (!mapped.length) return;
+
+        WEEKLY.length = 0;
+        WEEKLY.push(...mapped);
+        if (tab === "raid" && raidSub === "weekly") renderRaid();
+      } catch {}
+    }
+
     function updateHeader() {
       const isT = state.activeProfile === "tahee";
       $("btnProfileTahee").className = `btn-tap py-1 rounded-lg border-2 text-xs font-extrabold ${isT?"bg-pink-50 border-pink-400 text-pink-800":"bg-white border-slate-200 text-slate-400"}`;
@@ -991,6 +1071,8 @@
 
     updateHeader();
     switchTab("dex");
+    loadDailyRaids();
+    loadWeeklyEvents();
   })();
   </script>
 
@@ -1027,13 +1109,11 @@
       unsubs.forEach(u => u()); unsubs = [];
       if (!user || !code || code.length < 6) return;
 
-      // 구성원
       unsubs.push(onSnapshot(collection(db, "families", code, "members"), snap => {
         const rows = snap.docs.map(d => d.data()).map(m => `<tr><td><b>${m.nickname||"익명"}</b></td><td>${(m.caught||[]).length}종</td><td>${(m.shiny||[]).length}종</td></tr>`).join("");
         $("fp-members").innerHTML = rows ? `<table class="w-full border-collapse compact-table"><thead><tr class="bg-slate-100"><th>닉네임</th><th>보유</th><th>이로치</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="text-slate-400">아직 구성원이 없습니다.</div>`;
       }, e => setSt("구성원 오류: "+e.message)));
 
-      // 교환 제안
       unsubs.push(onSnapshot(collection(db, "families", code, "trades"), snap => {
         $("fTrList").innerHTML = snap.docs.map(d => {
           const t = d.data();
@@ -1060,7 +1140,6 @@
         });
       }, e => setSt("교환 오류: "+e.message)));
 
-      // 레이드방
       unsubs.push(onSnapshot(collection(db, "families", code, "raids"), snap => {
         $("fRaidList").innerHTML = snap.docs.map(d => {
           const r = d.data(), ms = r.members || {}, joined = user && ms[user.uid];
