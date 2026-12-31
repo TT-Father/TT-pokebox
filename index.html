@@ -8,97 +8,94 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="포켓몬도감" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>태희·태경 포켓몬고 도감</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: #fff8f0;
+      color: #1e293b;
+      padding-bottom: 76px;
+    }
+    @media (min-width: 768px) { body { padding-bottom: 24px; } }
+    .btn-tap { transition: transform .08s ease; }
+    .btn-tap:active { transform: scale(.96); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .silhouette { filter: brightness(0); transition: filter .25s ease; }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .compact-table th, .compact-table td {
+      border: 1px solid #e2e8f0; padding: 4px 6px; font-size: 11px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+  </style>
 </head>
-<body class="pb-nav">
+<body>
 
   <!-- 상단 고정 헤더 -->
-  <header class="sticky top-0 z-30 bg-[#fff8f0]/95 backdrop-blur border-b border-red-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 space-y-2">
-      <!-- 1행: 로고 + 프로필 + 우측 유틸 버튼 -->
+  <header class="sticky top-0 z-30 bg-[#fff8f0]/95 backdrop-blur border-b border-red-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 py-2 space-y-1.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-full bg-[#ef5350] border-2 border-slate-800 relative flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+          <div class="w-7 h-7 rounded-full bg-[#ef5350] border-2 border-slate-800 relative flex items-center justify-center shrink-0 overflow-hidden">
             <div class="absolute bottom-0 left-0 right-0 h-1/2 bg-white"></div>
             <div class="w-full h-0.5 bg-slate-800 absolute z-10"></div>
-            <div class="w-2.5 h-2.5 rounded-full bg-white border-2 border-slate-800 z-20"></div>
+            <div class="w-2 h-2 rounded-full bg-white border-2 border-slate-800 z-20"></div>
           </div>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">태희·태경 포켓몬고 도감</h1>
+          <h1 class="text-sm font-extrabold text-slate-900 truncate">태희·태경 포켓몬고 도감</h1>
         </div>
-
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="btnGlobalShiny" class="btn-tap h-8 px-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-extrabold flex items-center gap-1">
-            <span>✨</span><span id="globalShinyLabel">이로치 보기</span>
-          </button>
-          <button type="button" id="btnOpenParent" class="btn-tap h-8 w-8 sm:w-auto sm:px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-extrabold flex items-center justify-center gap-1" aria-label="부모님 설정">
-            <span>⚙️</span><span class="hidden sm:inline">부모님 설정</span>
-          </button>
+          <button type="button" id="btnGlobalShiny" class="btn-tap h-7 px-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-bold">✨ 이로치</button>
+          <button type="button" id="btnOpenParent" class="btn-tap h-7 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-[11px] font-bold">⚙️ 설정</button>
         </div>
       </div>
 
-      <!-- 2행: 프로필 스위치 + 진행률 바 -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="grid grid-cols-2 gap-1.5 sm:w-64 shrink-0">
-          <button type="button" id="btnProfileTahee" class="btn-tap py-1.5 px-2.5 rounded-xl border-2 text-xs font-extrabold flex items-center justify-center gap-1">
-            <span>🌸</span><span>태희 도감</span>
-          </button>
-          <button type="button" id="btnProfileTaegyeong" class="btn-tap py-1.5 px-2.5 rounded-xl border-2 text-xs font-extrabold flex items-center justify-center gap-1">
-            <span>⚡</span><span>태경 도감</span>
-          </button>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+        <div class="grid grid-cols-2 gap-1.5 sm:w-56 shrink-0">
+          <button type="button" id="btnProfileTahee" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">🌸 태희 도감</button>
+          <button type="button" id="btnProfileTaegyeong" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">⚡ 태경 도감</button>
         </div>
-
-        <div class="flex items-center gap-2.5 bg-white rounded-xl px-3 py-1.5 border border-red-100 flex-1 max-w-md">
+        <div class="flex items-center gap-2 bg-white rounded-lg px-2.5 py-1 border border-red-100 flex-1 max-w-md">
           <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between text-[11px] font-extrabold mb-0.5">
-              <span id="headerProgressText" class="text-slate-800">보유 0 / 1,025</span>
+            <div class="flex justify-between text-[10px] font-extrabold">
+              <span id="headerProgressText">보유 0 / 1,025</span>
               <span id="headerProgressPct" class="text-[#ef5350]">0.0%</span>
             </div>
-            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="headerProgressBar" class="h-full bg-gradient-to-r from-[#ef5350] via-amber-400 to-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-0.5">
+              <div id="headerProgressBar" class="h-full bg-gradient-to-r from-[#ef5350] via-amber-400 to-emerald-400" style="width:0%"></div>
             </div>
           </div>
-          <div class="flex items-center gap-1 text-[10px] font-extrabold shrink-0">
-            <span class="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">일 <span id="statNormal">0</span></span>
-            <span class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">이 <span id="statShiny">0</span></span>
-            <span class="px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">그 <span id="statShadow">0</span></span>
+          <div class="flex gap-1 text-[10px] font-extrabold shrink-0">
+            <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">일 <span id="statNormal">0</span></span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">이 <span id="statShiny">0</span></span>
+            <span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700">그 <span id="statShadow">0</span></span>
           </div>
         </div>
       </div>
 
-      <!-- 3행: 데스크톱/태블릿 탭 네비게이션 -->
-      <nav class="hidden md:flex items-center gap-1.5 pt-0.5">
-        <button type="button" data-tab="dex" class="btn-tap px-3.5 py-1.5 rounded-xl border text-xs font-extrabold">📖 도감</button>
-        <button type="button" data-tab="raid" class="btn-tap px-3.5 py-1.5 rounded-xl border text-xs font-extrabold">🔥 레이드</button>
-        <button type="button" data-tab="type" class="btn-tap px-3.5 py-1.5 rounded-xl border text-xs font-extrabold">⚔️ 상성</button>
-        <button type="button" data-tab="quiz" class="btn-tap px-3.5 py-1.5 rounded-xl border text-xs font-extrabold">❓ 퀴즈</button>
-        <button type="button" data-tab="compare" class="btn-tap px-3.5 py-1.5 rounded-xl border text-xs font-extrabold">🤝 비교</button>
+      <nav class="hidden md:flex gap-1.5 pt-0.5">
+        <button type="button" data-tab="dex" class="btn-tap px-3 py-1 rounded-lg border text-xs font-extrabold">📖 도감</button>
+        <button type="button" data-tab="raid" class="btn-tap px-3 py-1 rounded-lg border text-xs font-extrabold">🔥 레이드</button>
+        <button type="button" data-tab="type" class="btn-tap px-3 py-1 rounded-lg border text-xs font-extrabold">⚔️ 상성</button>
+        <button type="button" data-tab="quiz" class="btn-tap px-3 py-1 rounded-lg border text-xs font-extrabold">❓ 퀴즈</button>
+        <button type="button" data-tab="compare" class="btn-tap px-3 py-1 rounded-lg border text-xs font-extrabold">🤝 비교</button>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-3 space-y-3">
+  <main class="max-w-7xl mx-auto px-3 pt-2.5 space-y-2.5">
 
-    <!-- ==================== 1. 도감 탭 ==================== -->
-    <section id="viewDex" class="space-y-3">
-      <!-- 검색 + 1줄 3드롭다운 필터 -->
-      <div class="bg-white rounded-2xl border border-red-100 shadow-sm p-2.5 space-y-2">
-        <div class="flex items-center gap-2">
-          <div class="relative flex-1 min-w-0">
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
-            <input id="searchInput" type="text" placeholder="번호(예: 25) 또는 한글 이름 검색..." class="w-full h-9 pl-8 pr-7 text-xs font-medium rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-300" />
-            <button type="button" id="btnClearSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold px-1" aria-label="검색어 지우기">✕</button>
-          </div>
-          <button type="button" id="btnResetFilters" class="hidden btn-tap h-9 px-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold shrink-0">초기화</button>
+    <!-- 1. 도감 탭 -->
+    <section id="viewDex" class="space-y-2.5">
+      <div class="bg-white rounded-xl border border-red-100 p-2 space-y-1.5 shadow-sm">
+        <div class="flex gap-1.5">
+          <input id="searchInput" type="text" placeholder="번호(예: 25) 또는 한글 이름 검색..." class="flex-1 h-8 px-2.5 text-xs rounded-lg bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-300" />
+          <button type="button" id="btnResetFilters" class="hidden btn-tap h-8 px-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">초기화</button>
         </div>
-
         <div class="grid grid-cols-3 gap-1.5">
-          <select id="genFilter" aria-label="세대 필터" class="filter-select h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-2 text-[11px] sm:text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-300 truncate">
+          <select id="genFilter" class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-1.5 text-[11px] font-bold">
             <option value="all">세대: 전체</option>
             <option value="1">1세대 (1~151)</option>
             <option value="2">2세대 (152~251)</option>
@@ -110,167 +107,148 @@
             <option value="8">8세대 (810~905)</option>
             <option value="9">9세대 (906~1025)</option>
           </select>
-
-          <select id="statusFilter" aria-label="상태 필터" class="filter-select h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-2 text-[11px] sm:text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-300 truncate">
+          <select id="statusFilter" class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-1.5 text-[11px] font-bold">
             <option value="all">상태: 전체</option>
             <option value="owned">보유중</option>
             <option value="unowned">미보유</option>
             <option value="normal">일반</option>
             <option value="shiny">이로치</option>
             <option value="shadow">그림자</option>
-            <option value="favorite">⭐ 즐겨찾기</option>
-            <option value="evolved">진화 완료</option>
+            <option value="lucky">반짝이</option>
+            <option value="favorite">즐겨찾기</option>
           </select>
-
-          <select id="typeFilter" aria-label="타입 필터" class="filter-select h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-2 text-[11px] sm:text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-300 truncate">
+          <select id="typeFilter" class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-1.5 text-[11px] font-bold">
             <option value="all">타입: 전체</option>
           </select>
         </div>
-
-        <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+        <div class="flex justify-between text-[10px] text-slate-500 px-0.5">
           <span>검색 결과 <strong id="resultCount" class="text-slate-800">1,025</strong>마리</span>
-          <span id="typeFilterHint" class="hidden text-[10px] text-amber-700 font-bold">※ 타입 필터는 캐시된 포켓몬 기준입니다</span>
+          <span id="typeFilterHint" class="hidden text-amber-700 font-bold">※ 타입 필터는 캐시/기본 데이터 기준</span>
         </div>
       </div>
 
-      <!-- 카드 그리드 -->
-      <div id="pokedexGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5"></div>
+      <div id="pokedexGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2"></div>
 
-      <!-- 빈 상태 -->
-      <div id="dexEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
-        <div class="text-3xl mb-2">🔍</div>
-        <p class="text-sm font-extrabold text-slate-800 mb-1">조건에 맞는 포켓몬이 없어요</p>
-        <p class="text-xs text-slate-500 mb-3">검색어나 필터를 다시 확인해 주세요.</p>
-        <button type="button" id="btnEmptyReset" class="btn-tap px-4 py-2 rounded-xl bg-[#ef5350] text-white text-xs font-extrabold">필터 초기화</button>
+      <div id="dexEmpty" class="hidden bg-white rounded-xl border p-8 text-center text-xs text-slate-500">
+        조건에 맞는 포켓몬이 없습니다.
       </div>
-
-      <!-- 더 보기 버튼 -->
-      <div id="loadMoreWrap" class="text-center pt-1 pb-4">
-        <button type="button" id="btnLoadMore" class="btn-tap px-6 py-2.5 rounded-2xl bg-white hover:bg-red-50 border-2 border-red-200 text-slate-800 text-xs font-extrabold shadow-sm">더 보기</button>
+      <div id="loadMoreWrap" class="text-center pt-1 pb-2">
+        <button type="button" id="btnLoadMore" class="btn-tap px-5 py-2 rounded-xl bg-white border border-red-200 text-xs font-extrabold shadow-sm">더 보기</button>
       </div>
     </section>
 
-    <!-- ==================== 2. 레이드 탭 ==================== -->
-    <section id="viewRaid" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl border border-orange-200 shadow-sm p-3 space-y-2.5">
+    <!-- 2. 레이드 탭 -->
+    <section id="viewRaid" class="hidden space-y-2.5">
+      <div class="bg-white rounded-xl border border-orange-200 p-2.5 space-y-2">
         <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" id="btnRaidSubBoss" class="btn-tap py-2 rounded-xl border text-xs font-extrabold">🔥 레이드 일정</button>
-          <button type="button" id="btnRaidSubWeekly" class="btn-tap py-2 rounded-xl border text-xs font-extrabold">📅 주간 이벤트</button>
+          <button type="button" id="btnRaidSubBoss" class="btn-tap py-1.5 rounded-lg border text-xs font-extrabold">🔥 레이드 일정</button>
+          <button type="button" id="btnRaidSubWeekly" class="btn-tap py-1.5 rounded-lg border text-xs font-extrabold">📅 주간 이벤트</button>
         </div>
-        <div id="raidFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-raid-filter="all" class="btn-tap shrink-0 px-3 py-1 rounded-full border text-xs font-bold">전체</button>
-          <button type="button" data-raid-filter="active" class="btn-tap shrink-0 px-3 py-1 rounded-full border text-xs font-bold">진행 중</button>
-          <button type="button" data-raid-filter="upcoming" class="btn-tap shrink-0 px-3 py-1 rounded-full border text-xs font-bold">1월 예정</button>
-          <button type="button" data-raid-filter="legendary" class="btn-tap shrink-0 px-3 py-1 rounded-full border text-xs font-bold">5성 전설</button>
-          <button type="button" data-raid-filter="mega" class="btn-tap shrink-0 px-3 py-1 rounded-full border text-xs font-bold">메가 레이드</button>
-          <button type="button" data-raid-filter="shadow" class="btn-tap shrink-0 px-3 py-1 rounded-full border text-xs font-bold">그림자</button>
+        <div id="raidFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-raid-filter="all" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">전체</button>
+          <button type="button" data-raid-filter="active" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">진행 중</button>
+          <button type="button" data-raid-filter="upcoming" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">예정</button>
+          <button type="button" data-raid-filter="legendary" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">5성 전설</button>
+          <button type="button" data-raid-filter="mega" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">메가</button>
+          <button type="button" data-raid-filter="shadow" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">그림자</button>
         </div>
       </div>
-      <div id="raidContent" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      <div id="raidContent" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
     </section>
 
-    <!-- ==================== 3. 상성 탭 ==================== -->
-    <section id="viewType" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-3.5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
+    <!-- 3. 상성 탭 -->
+    <section id="viewType" class="hidden">
+      <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2.5">
+        <div class="flex justify-between items-center">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">⚔️ 18타입 상성 계산기</h2>
-            <p class="text-[11px] text-slate-500">방어할 포켓몬의 타입을 1~2개 선택하세요</p>
+            <h2 class="text-sm font-extrabold">⚔️ 18타입 상성 계산기</h2>
+            <p class="text-[11px] text-slate-500">상대(방어) 타입을 1~2개 선택하세요</p>
           </div>
-          <button type="button" id="btnCalcReset" class="btn-tap px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-900 shrink-0">초기화</button>
+          <button type="button" id="btnCalcReset" class="btn-tap px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold">초기화</button>
         </div>
-        <div id="calcSelected" class="flex flex-wrap items-center gap-1.5 min-h-[2rem] px-3 py-1.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs font-bold text-slate-500">타입을 선택하세요</div>
+        <div id="calcSelected" class="flex flex-wrap gap-1 min-h-[28px] px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs items-center"></div>
         <div id="calcTypeButtons" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
-        <div id="calcResult" class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5 text-xs"></div>
+        <div id="calcResult" class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 space-y-1.5 text-xs"></div>
       </div>
     </section>
 
-    <!-- ==================== 4. 퀴즈 탭 ==================== -->
+    <!-- 4. 퀴즈 탭 -->
     <section id="viewQuiz" class="hidden">
-      <div class="max-w-md mx-auto bg-white rounded-3xl border border-violet-200 shadow-sm p-4 space-y-3 text-center">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">❓ 실루엣 그림자 퀴즈</h2>
-          <p class="text-[11px] text-slate-500">한글 이름이 있는 포켓몬만 출제돼요</p>
+      <div class="max-w-sm mx-auto bg-white rounded-2xl border border-violet-200 p-4 space-y-3 text-center">
+        <h2 class="text-sm font-extrabold">❓ 실루엣 그림자 퀴즈</h2>
+        <div class="flex justify-center gap-1.5 text-[11px] font-extrabold">
+          <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700">연속 <strong id="quizStreak">0</strong></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800">최고 <strong id="quizBest">0</strong></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">점수 <strong id="quizScore">0</strong></span>
         </div>
-        <div class="flex items-center justify-center gap-2 text-xs font-extrabold">
-          <span class="px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200">연속 정답 <strong id="quizStreak">0</strong></span>
-          <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">최고 기록 <strong id="quizBest">0</strong></span>
-          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">점수 <strong id="quizScore">0</strong></span>
+        <div class="w-40 h-40 mx-auto rounded-2xl bg-violet-50 border border-violet-100 flex items-center justify-center p-2">
+          <img id="quizImg" src="" alt="퀴즈" class="silhouette w-full h-full object-contain" />
         </div>
-        <div class="w-48 h-48 mx-auto rounded-3xl bg-gradient-to-br from-violet-50 via-white to-amber-50 border-2 border-violet-100 flex items-center justify-center p-3">
-          <img id="quizImg" src="" alt="퀴즈 포켓몬" class="silhouette w-full h-full object-contain" />
-        </div>
-        <button type="button" id="btnQuizCry" class="btn-tap px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-extrabold">🔊 울음소리 힌트 듣기</button>
-        <div id="quizMsg" class="text-sm font-extrabold text-slate-700 min-h-[1.5rem]"></div>
-        <div id="quizOptions" class="grid grid-cols-2 gap-2"></div>
-        <button type="button" id="btnQuizNext" class="hidden btn-tap w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold">다음 문제 ▶</button>
+        <button type="button" id="btnQuizCry" class="btn-tap px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold">🔊 울음소리 힌트</button>
+        <div id="quizMsg" class="text-xs font-extrabold min-h-[1.2rem]"></div>
+        <div id="quizOptions" class="grid grid-cols-2 gap-1.5"></div>
+        <button type="button" id="btnQuizNext" class="hidden btn-tap w-full py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">다음 문제 ▶</button>
       </div>
     </section>
 
-    <!-- ==================== 5. 비교 탭 ==================== -->
-    <section id="viewCompare" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl border border-pink-200 shadow-sm p-2.5">
-        <div id="compareFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-compare-filter="all" class="btn-tap shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold">전체 비교</button>
-          <button type="button" data-compare-filter="recommended" class="btn-tap shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold">교환 추천</button>
-          <button type="button" data-compare-filter="t2g" class="btn-tap shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold">태희→태경 가능</button>
-          <button type="button" data-compare-filter="g2t" class="btn-tap shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold">태경→태희 가능</button>
-          <button type="button" data-compare-filter="bothMissing" class="btn-tap shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold">함께 미보유</button>
-        </div>
+    <!-- 5. 비교 탭 -->
+    <section id="viewCompare" class="hidden space-y-2.5">
+      <div class="bg-white rounded-xl border border-pink-200 p-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-compare-filter="all" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">전체</button>
+        <button type="button" data-compare-filter="t2g" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태희→태경</button>
+        <button type="button" data-compare-filter="g2t" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태경→태희</button>
+        <button type="button" data-compare-filter="bothMissing" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">함께 미보유</button>
       </div>
-      <div id="compareContent" class="space-y-3"></div>
+      <div id="compareContent" class="space-y-2"></div>
     </section>
-
   </main>
 
   <!-- 모바일 하단 고정 네비게이션 -->
-  <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-red-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] pb-safe">
-    <div class="grid grid-cols-5 px-1 pt-1.5 pb-1">
-      <button type="button" data-tab="dex" class="btn-tap flex flex-col items-center gap-0.5 py-1 rounded-xl"><span class="text-base leading-none">📖</span><span class="text-[10px] font-extrabold">도감</span></button>
-      <button type="button" data-tab="raid" class="btn-tap flex flex-col items-center gap-0.5 py-1 rounded-xl"><span class="text-base leading-none">🔥</span><span class="text-[10px] font-extrabold">레이드</span></button>
-      <button type="button" data-tab="type" class="btn-tap flex flex-col items-center gap-0.5 py-1 rounded-xl"><span class="text-base leading-none">⚔️</span><span class="text-[10px] font-extrabold">상성</span></button>
-      <button type="button" data-tab="quiz" class="btn-tap flex flex-col items-center gap-0.5 py-1 rounded-xl"><span class="text-base leading-none">❓</span><span class="text-[10px] font-extrabold">퀴즈</span></button>
-      <button type="button" data-tab="compare" class="btn-tap flex flex-col items-center gap-0.5 py-1 rounded-xl"><span class="text-base leading-none">🤝</span><span class="text-[10px] font-extrabold">비교</span></button>
+  <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-red-200 pb-safe">
+    <div class="grid grid-cols-5 px-1 py-1">
+      <button type="button" data-tab="dex" class="btn-tap flex flex-col items-center py-1 rounded-lg"><span class="text-sm">📖</span><span class="text-[10px] font-bold">도감</span></button>
+      <button type="button" data-tab="raid" class="btn-tap flex flex-col items-center py-1 rounded-lg"><span class="text-sm">🔥</span><span class="text-[10px] font-bold">레이드</span></button>
+      <button type="button" data-tab="type" class="btn-tap flex flex-col items-center py-1 rounded-lg"><span class="text-sm">⚔️</span><span class="text-[10px] font-bold">상성</span></button>
+      <button type="button" data-tab="quiz" class="btn-tap flex flex-col items-center py-1 rounded-lg"><span class="text-sm">❓</span><span class="text-[10px] font-bold">퀴즈</span></button>
+      <button type="button" data-tab="compare" class="btn-tap flex flex-col items-center py-1 rounded-lg"><span class="text-sm">🤝</span><span class="text-[10px] font-bold">비교</span></button>
     </div>
   </nav>
 
-  <!-- ==================== 상세정보 모달 ==================== -->
-  <div id="detailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="pop-in bg-white rounded-t-3xl sm:rounded-3xl border-t-2 sm:border-2 border-red-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="shrink-0 px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="detailNum" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-extrabold shrink-0">#0001</span>
-          <h2 id="detailName" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">이상해씨</h2>
-          <span id="detailGen" class="px-2 py-0.5 rounded-full bg-red-50 text-[#d32f2f] border border-red-200 text-[10px] font-bold shrink-0">1세대</span>
-        </div>
-        <button type="button" data-close="detailModal" class="btn-tap w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold shrink-0" aria-label="닫기">✕</button>
-      </div>
+  <!-- 우측 하단 가족 공유 버튼 -->
+  <button type="button" id="btnFamilyFab" class="btn-tap fixed right-3 bottom-16 md:bottom-5 z-40 px-3.5 py-2 rounded-full bg-blue-600 text-white text-xs font-extrabold shadow-lg">👨‍👩‍👧‍👦 가족 공유</button>
 
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
-        <div class="flex flex-col sm:flex-row gap-4 items-center">
-          <div class="relative w-40 h-40 rounded-2xl bg-[#fff8f0] border border-red-100 p-3 flex items-center justify-center shrink-0">
+  <!-- 상세 모달 -->
+  <div id="detailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b flex items-center justify-between">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="detailNum" class="text-[11px] font-bold text-slate-500">#0001</span>
+          <h2 id="detailName" class="text-sm font-extrabold truncate">이상해씨</h2>
+          <span id="detailGen" class="px-1.5 py-0.5 rounded bg-red-50 text-red-600 text-[10px] font-bold">1세대</span>
+        </div>
+        <button type="button" data-close="detailModal" class="w-7 h-7 rounded-full bg-slate-100 text-xs font-bold">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div class="flex gap-3 items-center">
+          <div class="w-28 h-28 rounded-xl bg-[#fff8f0] border border-red-100 p-2 flex items-center justify-center shrink-0">
             <img id="detailImg" src="" alt="" class="w-full h-full object-contain" />
-            <span id="detailShinyMark" class="hidden absolute top-2 right-2 text-base">✨</span>
           </div>
-          <div class="flex-1 w-full space-y-2">
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" id="btnDetailViewNormal" class="btn-tap px-2.5 py-1.5 rounded-xl border text-xs font-bold">일반 모습</button>
-              <button type="button" id="btnDetailViewShiny" class="btn-tap px-2.5 py-1.5 rounded-xl border text-xs font-bold">✨ 이로치</button>
-              <button type="button" id="btnDetailFavorite" class="btn-tap px-2.5 py-1.5 rounded-xl border text-xs font-bold">☆ 즐겨찾기</button>
-              <button type="button" id="btnDetailCry" class="btn-tap px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold">🔊 울음소리</button>
+          <div class="flex-1 space-y-1.5">
+            <div class="flex flex-wrap gap-1">
+              <button type="button" id="btnDetailViewShiny" class="btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold">✨ 이로치 보기</button>
+              <button type="button" id="btnDetailFavorite" class="btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold">☆ 즐겨찾기</button>
+              <button type="button" id="btnDetailCry" class="btn-tap px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-bold">🔊 울음</button>
             </div>
-            <div id="detailTypes" class="flex flex-wrap gap-1.5"></div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" id="btnDetailCatchNormal" class="btn-tap py-2 rounded-xl border text-xs font-extrabold">일반</button>
-              <button type="button" id="btnDetailCatchShiny" class="btn-tap py-2 rounded-xl border text-xs font-extrabold">이로치</button>
-              <button type="button" id="btnDetailCatchShadow" class="btn-tap py-2 rounded-xl border text-xs font-extrabold">그림자</button>
+            <div id="detailTypes" class="flex flex-wrap gap-1"></div>
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" id="btnCatchNormal" class="btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold">일반</button>
+              <button type="button" id="btnCatchShiny" class="btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold">이로치</button>
+              <button type="button" id="btnCatchShadow" class="btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold">그림자</button>
+              <button type="button" id="btnCatchLucky" class="btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold">반짝이</button>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
-              <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200">
-                <span class="text-[11px] font-extrabold text-slate-500 shrink-0">CP</span>
-                <input id="detailCpInput" type="number" inputmode="numeric" min="0" max="99999" placeholder="0" class="w-full bg-transparent text-xs font-extrabold text-right focus:outline-none" />
-              </div>
-              <select id="detailStarSelect" aria-label="성급" class="h-9 px-2 rounded-xl border text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-300">
+              <input id="detailCpInput" type="number" placeholder="최고 CP" class="h-8 px-2 rounded-lg border border-slate-200 text-xs font-bold" />
+              <select id="detailStarSelect" class="h-8 px-1.5 rounded-lg border border-slate-200 text-xs font-bold">
                 <option value="">성급: 미지정</option>
                 <option value="0">0성</option>
                 <option value="1">1성</option>
@@ -279,173 +257,670 @@
                 <option value="4">4성(백점)</option>
               </select>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <div class="flex items-center justify-between bg-slate-50 rounded-xl px-2 py-1 border border-slate-200">
-                <span class="text-[11px] font-extrabold text-slate-500">강화</span>
-                <div class="flex items-center gap-1">
-                  <button type="button" id="btnDetailPowerDown" class="btn-tap w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-extrabold">−</button>
-                  <span id="detailPowerVal" class="min-w-[1.5rem] text-center text-xs font-extrabold">0</span>
-                  <button type="button" id="btnDetailPowerUp" class="btn-tap w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-extrabold">+</button>
-                </div>
-              </div>
-              <button type="button" id="btnDetailEvolved" class="btn-tap py-1.5 rounded-xl border text-xs font-extrabold">진화 완료</button>
-            </div>
           </div>
         </div>
-
-        <!-- 다중 보유 개체 관리 -->
-        <div class="bg-sky-50/70 rounded-2xl p-3 border border-sky-200 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-extrabold text-sky-900">📦 내 보유 개체 (<span id="instCount">0</span>)</span>
-              <span id="instMaxCpBadge" class="hidden px-2 py-0.5 rounded-full bg-white border border-sky-200 text-[10px] font-extrabold text-sky-700"></span>
-            </div>
-            <button type="button" id="btnAddInst" class="btn-tap px-2.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold">+ 개체 추가</button>
-          </div>
-          <div id="instList" class="space-y-2"></div>
-        </div>
-
-        <!-- 약점 요약 -->
-        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2">
-          <div class="text-xs font-extrabold text-slate-800">⚔️ 방어 약점 요약 (4배 / 2배)</div>
-          <div id="detailWeakness" class="space-y-2 text-xs"></div>
+        <div class="bg-slate-50 rounded-xl p-2.5 border text-xs space-y-1">
+          <div class="font-extrabold">⚔️ 방어 약점</div>
+          <div id="detailWeakness" class="space-y-1"></div>
         </div>
       </div>
-
-      <div class="shrink-0 px-4 py-2.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between pb-safe">
-        <button type="button" id="btnDetailPrev" class="btn-tap px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold">◀ 이전</button>
-        <button type="button" id="btnDetailNext" class="btn-tap px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold">다음 ▶</button>
+      <div class="px-3.5 py-2 border-t bg-slate-50 flex justify-between pb-safe">
+        <button type="button" id="btnDetailPrev" class="btn-tap px-3 py-1.5 rounded-lg bg-white border text-xs font-bold">◀ 이전</button>
+        <button type="button" id="btnDetailNext" class="btn-tap px-3 py-1.5 rounded-lg bg-white border text-xs font-bold">다음 ▶</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 레이드 보스 상세 & TOP 6 조합 모달 ==================== -->
-  <div id="raidDetailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="pop-in bg-white rounded-t-3xl sm:rounded-3xl border-t-2 sm:border-2 border-orange-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="shrink-0 px-4 py-3 border-b border-orange-100 bg-gradient-to-r from-orange-50 via-white to-amber-50 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="rdTierBadge" class="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold shrink-0">5성 전설</span>
-          <h2 id="rdBossName" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">레이드 보스</h2>
-        </div>
-        <button type="button" data-close="raidDetailModal" class="btn-tap w-8 h-8 rounded-full bg-white border border-orange-200 text-slate-700 font-bold shrink-0" aria-label="닫기">✕</button>
+  <!-- 레이드 TOP 6 모달 -->
+  <div id="raidDetailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b flex items-center justify-between bg-orange-50">
+        <h2 id="rdBossName" class="text-sm font-extrabold">레이드 보스</h2>
+        <button type="button" data-close="raidDetailModal" class="w-7 h-7 rounded-full bg-white text-xs font-bold">✕</button>
       </div>
-
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
-        <!-- 보스 헤더 -->
-        <div class="flex gap-3.5 items-center bg-[#fff8f0] rounded-2xl p-3 border border-orange-100">
-          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-orange-100 p-2 shrink-0 flex items-center justify-center">
-            <img id="rdBossImg" src="" alt="" class="w-full h-full object-contain" />
-          </div>
-          <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="rdStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold">진행 중</span>
-              <span id="rdDateText" class="text-[11px] font-bold text-slate-500"></span>
-            </div>
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div class="flex gap-3 items-center bg-[#fff8f0] rounded-xl p-2.5 border border-orange-100">
+          <img id="rdBossImg" src="" alt="" class="w-16 h-16 object-contain" />
+          <div class="space-y-1">
             <div id="rdBossTypes" class="flex flex-wrap gap-1"></div>
-            <div id="rdWeakBadges" class="flex flex-wrap items-center gap-1 pt-0.5"></div>
-            <div class="pt-1">
-              <button type="button" id="btnRdOpenDex" class="btn-tap px-3 py-1 rounded-xl bg-white hover:bg-red-50 border border-red-200 text-[#ef5350] text-[11px] font-extrabold">📖 도감에서 열기</button>
-            </div>
+            <div id="rdWeakBadges" class="flex flex-wrap gap-1 text-[10px]"></div>
           </div>
         </div>
-
-        <!-- Section 1: 내 보유 포켓몬 최고 조합 (TOP 6) -->
-        <div class="bg-sky-50/70 rounded-2xl p-3 border border-sky-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs sm:text-sm font-extrabold text-sky-900">🛡️ 내 보유 포켓몬 최고 조합 (TOP 6)</h3>
-            <span id="rdMyProfileBadge" class="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-[10px] font-extrabold text-sky-700">태희 도감</span>
-          </div>
-          <p class="text-[10px] text-sky-800/80">약점 상성(4배/2배) · 그림자(+15%) · 성급(★4→★0) · CP 순 자동 편성</p>
-          <div id="rdMyTop6" class="space-y-1.5"></div>
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-extrabold text-sky-900">🛡️ 내 보유 최고 조합 (TOP 6)</h3>
+          <div id="rdMyTop6" class="space-y-1"></div>
         </div>
-
-        <!-- Section 2: 전체 포켓몬 최고 조합 (TOP 6) -->
-        <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs sm:text-sm font-extrabold text-amber-900">🏆 전체 포켓몬 최고 조합 (TOP 6)</h3>
-            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-extrabold text-amber-800">추천 카운터</span>
-          </div>
-          <p class="text-[10px] text-amber-800/80">보스 약점을 찌르는 이상적인 최상위 딜러 조합입니다. (클릭 시 도감 열기)</p>
-          <div id="rdAllTop6" class="space-y-1.5"></div>
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-extrabold text-amber-900">🏆 전체 추천 카운터 (TOP 6)</h3>
+          <div id="rdAllTop6" class="space-y-1"></div>
         </div>
-      </div>
-
-      <div class="shrink-0 px-4 py-2.5 border-t border-slate-100 bg-slate-50 flex justify-end pb-safe">
-        <button type="button" data-close="raidDetailModal" class="btn-tap px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-extrabold">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 부모님 설정 모달 ==================== -->
-  <div id="parentModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="pop-in bg-white rounded-3xl border-2 border-slate-200 shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="shrink-0 px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-slate-900">⚙️ 부모님 설정</h2>
-        <button type="button" data-close="parentModal" class="btn-tap w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+  <!-- 부모님 설정 모달 -->
+  <div id="parentModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b flex justify-between items-center">
+        <h2 class="text-sm font-extrabold">⚙️ 부모님 설정</h2>
+        <button type="button" data-close="parentModal" class="w-7 h-7 rounded-full bg-slate-100 text-xs font-bold">✕</button>
       </div>
-      <div class="flex-1 overflow-y-auto p-4 space-y-3">
-        <!-- 도감번호 일괄 체크 -->
-        <div class="bg-amber-50 rounded-2xl p-3 border border-amber-200 space-y-2">
-          <div class="text-xs font-extrabold text-amber-900">✅ 도감번호 일괄 체크 (현재 프로필)</div>
-          <p class="text-[11px] text-amber-800">쉼표, 공백, 줄바꿈, 범위(<code class="font-mono font-bold">149-151</code>) 입력 가능</p>
-          <textarea id="bulkInput" rows="2" placeholder="예: 1, 4, 7, 25, 133, 149-151" class="w-full rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
-          <div class="flex items-center gap-1.5">
-            <select id="bulkField" class="flex-1 h-9 px-2 rounded-xl border border-amber-300 bg-white text-xs font-bold">
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs">
+        <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 space-y-1.5">
+          <div class="font-extrabold text-amber-900">✅ 도감번호 일괄 체크 (현재 프로필)</div>
+          <textarea id="bulkInput" rows="2" placeholder="예: 1, 4, 7, 25, 149-151" class="w-full p-1.5 rounded-lg border border-amber-300 bg-white"></textarea>
+          <div class="flex gap-1.5">
+            <select id="bulkField" class="flex-1 h-8 px-1.5 rounded-lg border border-amber-300 bg-white font-bold">
               <option value="normal">일반</option>
               <option value="shiny">이로치</option>
               <option value="shadow">그림자</option>
-              <option value="favorite">⭐ 즐겨찾기</option>
+              <option value="lucky">반짝이</option>
             </select>
-            <button type="button" id="btnBulkOn" class="btn-tap h-9 px-3 rounded-xl bg-amber-500 text-white text-xs font-extrabold">일괄 체크</button>
-            <button type="button" id="btnBulkOff" class="btn-tap h-9 px-2.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold">일괄 해제</button>
+            <button type="button" id="btnBulkOn" class="px-3 rounded-lg bg-amber-500 text-white font-bold">체크</button>
+            <button type="button" id="btnBulkOff" class="px-2.5 rounded-lg bg-white border border-amber-300 font-bold">해제</button>
           </div>
         </div>
-
-        <!-- 한글 이름 백그라운드 로더 -->
-        <div class="bg-blue-50 rounded-2xl p-3 border border-blue-200 space-y-2">
-          <div class="text-xs font-extrabold text-blue-900">🇰🇷 한글 이름 불러오기 (PokeAPI)</div>
-          <p class="text-[11px] text-blue-700">1~1,025번 한글 이름을 불러와 브라우저에 저장합니다.</p>
-          <div class="flex gap-2">
-            <button type="button" id="btnPreloadStart" class="btn-tap flex-1 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">불러오기 시작</button>
-            <button type="button" id="btnPreloadStop" class="hidden btn-tap px-3 py-2 rounded-xl bg-white border border-blue-300 text-blue-700 text-xs font-bold">정지</button>
+        <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-200 space-y-1.5">
+          <div class="font-extrabold text-blue-900">🇰🇷 한글 이름 전체 불러오기</div>
+          <div class="flex gap-1.5">
+            <button type="button" id="btnPreloadStart" class="flex-1 py-1.5 rounded-lg bg-blue-600 text-white font-bold">시작</button>
+            <button type="button" id="btnPreloadStop" class="hidden px-3 rounded-lg bg-white border border-blue-300 font-bold">정지</button>
           </div>
-          <div id="preloadWrap" class="hidden space-y-1">
-            <div class="w-full h-2 bg-blue-100 rounded-full overflow-hidden">
-              <div id="preloadBar" class="h-full bg-blue-600 rounded-full transition-all" style="width:0%"></div>
-            </div>
-            <div id="preloadStatus" class="text-[11px] font-bold text-blue-700 text-right">0 / 1025</div>
-          </div>
+          <div id="preloadStatus" class="text-[11px] font-bold text-blue-700 text-right hidden">0 / 1025</div>
         </div>
-
-        <button type="button" id="btnExportCsv" class="btn-tap w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold text-left">📥 CSV 내보내기 (엑셀/시트용)</button>
-        <button type="button" id="btnExportJson" class="btn-tap w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-extrabold text-left">💾 JSON 백업 다운로드</button>
-        <label class="block btn-tap w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-extrabold text-left cursor-pointer">
+        <button type="button" id="btnExportCsv" class="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-left">📥 CSV 내보내기</button>
+        <button type="button" id="btnExportJson" class="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-left">💾 JSON 백업 다운로드</button>
+        <label class="block w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-200 font-bold cursor-pointer">
           📂 JSON 백업 복원
           <input id="inputImportJson" type="file" accept="application/json" class="hidden" />
         </label>
-        <button type="button" id="btnResetProfile" class="btn-tap w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold text-left">🗑️ 현재 프로필 초기화</button>
+        <button type="button" id="btnResetProfile" class="w-full py-2 px-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-left">🗑️ 현재 프로필 초기화</button>
       </div>
     </div>
   </div>
 
-  <!-- 확인 모달 -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="pop-in bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-2xl space-y-3">
-      <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900">확인</h3>
-      <p id="confirmMsg" class="text-xs text-slate-600 leading-relaxed"></p>
-      <div class="flex justify-end gap-2">
-        <button type="button" id="btnConfirmCancel" class="btn-tap px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
-        <button type="button" id="btnConfirmOk" class="btn-tap px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">확인</button>
+  <!-- 가족 공유(Firebase) 모달 -->
+  <div id="familyModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden text-xs">
+      <div class="px-3.5 py-2.5 border-b flex justify-between items-center bg-blue-50">
+        <h2 class="text-sm font-extrabold text-blue-900">👨‍👩‍👧‍👦 가족 실시간 공유</h2>
+        <button type="button" data-close="familyModal" class="w-7 h-7 rounded-full bg-white text-xs font-bold">✕</button>
+      </div>
+      <div class="p-3 space-y-2.5 overflow-y-auto">
+        <div class="grid grid-cols-3 gap-1">
+          <button type="button" data-ftab="cfg" class="py-1.5 rounded-lg border font-bold bg-blue-600 text-white border-blue-600">설정</button>
+          <button type="button" data-ftab="members" class="py-1.5 rounded-lg border font-bold bg-slate-50 text-slate-600">구성원</button>
+          <button type="button" data-ftab="raids" class="py-1.5 rounded-lg border font-bold bg-slate-50 text-slate-600">레이드방</button>
+        </div>
+        <div id="fp-cfg" class="space-y-1.5">
+          <input id="fCode" placeholder="가족 코드 (6자 이상, 예: KANG27)" class="w-full h-8 px-2.5 rounded-lg border border-slate-300" />
+          <input id="fNick" placeholder="닉네임 (예: 아빠, 엄마, 태희, 태경)" class="w-full h-8 px-2.5 rounded-lg border border-slate-300" />
+          <button type="button" id="fSaveBtn" class="w-full py-2 rounded-lg bg-blue-600 text-white font-extrabold">저장 및 실시간 연결</button>
+          <div id="fStatus" class="text-[11px] text-slate-500">상태: 대기 중</div>
+        </div>
+        <div id="fp-members" class="hidden space-y-1.5"></div>
+        <div id="fp-raids" class="hidden space-y-2">
+          <div class="flex gap-1.5">
+            <input id="fRaidBoss" placeholder="보스명" class="flex-1 h-8 px-2 rounded-lg border border-slate-300" />
+            <input id="fRaidTime" placeholder="일시" class="w-24 h-8 px-2 rounded-lg border border-slate-300" />
+            <button type="button" id="fRaidAdd" class="px-3 rounded-lg bg-blue-600 text-white font-bold">등록</button>
+          </div>
+          <div id="fRaidList" class="space-y-1.5"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- 토스트 -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200">
-    <div id="toastText" class="px-4 py-2 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-lg whitespace-nowrap"></div>
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity">
+    <div id="toastText" class="px-4 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow"></div>
   </div>
 
-  <script src="./app.js"></script>
-  <script type="module" src="./firebase-sync.js"></script>
+  <!-- 메인 앱 로직 (일반 스크립트) -->
+  <script>
+  (() => {
+    const TOTAL = 1025, PAGE = 48;
+    const S_KEY = "tt_pokebox_v3", M_KEY = "tt_pokebox_meta_v3", Q_KEY = "tt_pokebox_quiz_v3";
+    const GENS = [[1,1,151],[2,152,251],[3,252,386],[4,387,493],[5,494,649],[6,650,721],[7,722,809],[8,810,905],[9,906,1025]];
+    const TYPES = [
+      {en:"normal",ko:"노말",bg:"#a8a77a"},{en:"fire",ko:"불꽃",bg:"#ee8130"},{en:"water",ko:"물",bg:"#6390f0"},
+      {en:"electric",ko:"전기",bg:"#f7d02c",dark:1},{en:"grass",ko:"풀",bg:"#7ac74c"},{en:"ice",ko:"얼음",bg:"#96d9d6",dark:1},
+      {en:"fighting",ko:"격투",bg:"#c22e28"},{en:"poison",ko:"독",bg:"#a33ea1"},{en:"ground",ko:"땅",bg:"#e2bf65",dark:1},
+      {en:"flying",ko:"비행",bg:"#a98ff3"},{en:"psychic",ko:"에스퍼",bg:"#f95587"},{en:"bug",ko:"벌레",bg:"#a6b91a"},
+      {en:"rock",ko:"바위",bg:"#b6a136"},{en:"ghost",ko:"고스트",bg:"#735797"},{en:"dragon",ko:"드래곤",bg:"#6f35fc"},
+      {en:"dark",ko:"악",bg:"#705746"},{en:"steel",ko:"강철",bg:"#b7b7ce",dark:1},{en:"fairy",ko:"페어리",bg:"#d685ad"}
+    ];
+    const TMAP = Object.fromEntries(TYPES.map(t => [t.en, t]));
+    const CHART = {
+      normal:{w:["fighting"],r:[],i:["ghost"]}, fire:{w:["water","ground","rock"],r:["fire","grass","ice","bug","steel","fairy"],i:[]},
+      water:{w:["electric","grass"],r:["fire","water","ice","steel"],i:[]}, electric:{w:["ground"],r:["electric","flying","steel"],i:[]},
+      grass:{w:["fire","ice","poison","flying","bug"],r:["water","electric","grass","ground"],i:[]}, ice:{w:["fire","fighting","rock","steel"],r:["ice"],i:[]},
+      fighting:{w:["flying","psychic","fairy"],r:["bug","rock","dark"],i:[]}, poison:{w:["ground","psychic"],r:["grass","fighting","poison","bug","fairy"],i:[]},
+      ground:{w:["water","grass","ice"],r:["poison","rock"],i:["electric"]}, flying:{w:["electric","ice","rock"],r:["grass","fighting","bug"],i:["ground"]},
+      psychic:{w:["bug","ghost","dark"],r:["fighting","psychic"],i:[]}, bug:{w:["fire","flying","rock"],r:["grass","fighting","ground"],i:[]},
+      rock:{w:["water","grass","fighting","ground","steel"],r:["normal","fire","poison","flying"],i:[]}, ghost:{w:["ghost","dark"],r:["poison","bug"],i:["normal","fighting"]},
+      dragon:{w:["ice","dragon","fairy"],r:["fire","water","electric","grass"],i:[]}, dark:{w:["fighting","bug","fairy"],r:["ghost","dark"],i:["psychic"]},
+      steel:{w:["fire","fighting","ground"],r:["normal","grass","ice","flying","psychic","bug","rock","dragon","steel","fairy"],i:["poison"]},
+      fairy:{w:["poison","steel"],r:["fighting","bug","dark"],i:["dragon"]}
+    };
+    const SEED_NAMES = {
+      1:"이상해씨",2:"이상해풀",3:"이상해꽃",4:"파이리",5:"리자드",6:"리자몽",7:"꼬부기",8:"어니부기",9:"거북왕",
+      25:"피카츄",26:"라이츄",39:"푸린",54:"고라파덕",65:"후딘",68:"괴력몬",94:"팬텀",130:"갸라도스",131:"라프라스",
+      133:"이브이",143:"잠만보",144:"프리져",145:"썬더",146:"파이어",149:"망나뇽",150:"뮤츠",151:"뮤",
+      212:"핫삼",248:"마기라스",249:"루기아",250:"칠색조",257:"번치코",260:"대짱이",282:"가디안",
+      373:"보만다",376:"메타그로스",382:"가이오가",383:"그란돈",384:"레쿠쟈",445:"한카리아스",448:"루카리오",
+      464:"거대코뿌리",473:"맘모꾸리",483:"디아루가",484:"펄기아",487:"기라티나",491:"다크라이",
+      534:"노보청",609:"샹델라",639:"테라키온",643:"레시라무",644:"제크로무",646:"큐레무",658:"개굴닌자",
+      791:"솔가레오",792:"루나아라",888:"자시안",889:"자마젠타",906:"나오하",909:"뜨아거",912:"꾸왁스"
+    };
+    const SEED_TYPES = {
+      3:["grass","poison"],6:["fire","flying"],9:["water"],25:["electric"],65:["psychic"],68:["fighting"],94:["ghost","poison"],
+      130:["water","flying"],133:["normal"],143:["normal"],149:["dragon","flying"],150:["psychic"],248:["rock","dark"],
+      249:["psychic","flying"],250:["fire","flying"],282:["psychic","fairy"],373:["dragon","flying"],376:["steel","psychic"],
+      382:["water"],383:["ground"],384:["dragon","flying"],445:["dragon","ground"],448:["fighting","steel"],
+      464:["ground","rock"],473:["ice","ground"],483:["steel","dragon"],484:["water","dragon"],487:["ghost","dragon"],
+      534:["fighting"],609:["ghost","fire"],639:["rock","fighting"],643:["dragon","fire"],644:["dragon","electric"],
+      646:["dragon","ice"],658:["water","dark"],791:["psychic","steel"],792:["psychic","ghost"],888:["fairy","steel"]
+    };
+    const RAID_BOSSES = [
+      {id:384,name:"레쿠쟈",tier:"legendary",status:"active",date:"진행 중",types:["dragon","flying"]},
+      {id:646,name:"큐레무",tier:"legendary",status:"upcoming",date:"1월 예정",types:["dragon","ice"]},
+      {id:150,name:"뮤츠",tier:"shadow",status:"active",date:"주말 그림자",types:["psychic"]},
+      {id:448,name:"메가 루카리오",tier:"mega",status:"upcoming",date:"1월 예정",types:["fighting","steel"]},
+      {id:248,name:"메가 마기라스",tier:"mega",status:"active",date:"진행 중",types:["rock","dark"]}
+    ];
+    const WEEKLY = [
+      {title:"스포트라이트 아워",date:"매주 화 18:00~19:00",desc:"특정 포켓몬 대량 발생 및 보너스"},
+      {title:"레이드 아워",date:"매주 수 18:00~19:00",desc:"5성 전설 레이드 집중 출현"},
+      {title:"그림자 전설 레이드",date:"매주 토·일",desc:"주말 5성 그림자 보스 등장"}
+    ];
+    const COUNTERS = [
+      {id:150,name:"뮤츠",types:["psychic"],p:98},{id:384,name:"레쿠쟈",types:["dragon","flying"],p:97},
+      {id:383,name:"그란돈",types:["ground"],p:95},{id:382,name:"가이오가",types:["water"],p:94},
+      {id:448,name:"루카리오",types:["fighting","steel"],p:93},{id:473,name:"맘모꾸리",types:["ice","ground"],p:91},
+      {id:376,name:"메타그로스",types:["steel","psychic"],p:92},{id:639,name:"테라키온",types:["rock","fighting"],p:93},
+      {id:643,name:"레시라무",types:["dragon","fire"],p:94},{id:644,name:"제크로무",types:["dragon","electric"],p:94},
+      {id:248,name:"마기라스",types:["rock","dark"],p:90},{id:445,name:"한카리아스",types:["dragon","ground"],p:91}
+    ];
+
+    const $ = id => document.getElementById(id);
+    const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch { return def; } };
+    let state = load(S_KEY, { activeProfile: "tahee", profiles: { tahee: {}, taegyeong: {} } });
+    if (!state.profiles) state = { activeProfile: "tahee", profiles: { tahee: {}, taegyeong: {} } };
+    let meta = load(M_KEY, {});
+    let qStats = load(Q_KEY, { streak: 0, best: 0, score: 0 });
+    let tab = "dex", globalShiny = false, visible = PAGE, detailId = 1, detailShiny = false;
+    let raidSub = "boss", raidFilter = "all", cmpFilter = "all", calcSel = [], quizCur = null, quizDone = false, abortPre = false;
+
+    const getGen = id => (GENS.find(([,s,e]) => id>=s && id<=e) || [1])[0];
+    const imgUrl = (id, sh=false) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${sh?"shiny/":""}${id}.png`;
+    const cryUrl = id => `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${id}.ogg`;
+    const getName = id => meta[id]?.ko || SEED_NAMES[id] || `포켓몬 #${id}`;
+    const getTypes = id => meta[id]?.types || SEED_TYPES[id] || [];
+    const getProf = (k=state.activeProfile) => (state.profiles[k] = state.profiles[k] || {});
+    const getRec = (id, k=state.activeProfile) => {
+      const p = getProf(k);
+      return (p[id] = p[id] || { normal:false, shiny:false, shadow:false, lucky:false, favorite:false, cp:0, star:"" });
+    };
+    const isOwned = r => Boolean(r && (r.normal || r.shiny || r.shadow || r.lucky));
+    const badge = en => {
+      const t = TMAP[en]; if (!t) return "";
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:${t.bg};color:${t.dark?"#1e293b":"#fff"}">${t.ko}</span>`;
+    };
+    const calcMult = types => {
+      const m = {};
+      TYPES.forEach(a => {
+        let v = 1;
+        types.forEach(d => {
+          const c = CHART[d]; if (!c) return;
+          if (c.w.includes(a.en)) v *= 2; else if (c.r.includes(a.en)) v *= 0.5; else if (c.i.includes(a.en)) v *= 0;
+        });
+        m[a.en] = v;
+      });
+      return m;
+    };
+    let toastT;
+    const toast = msg => {
+      $("toastText").textContent = msg;
+      $("toast").classList.remove("opacity-0");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => $("toast").classList.add("opacity-0"), 1600);
+    };
+
+    function save(sync=true) {
+      localStorage.setItem(S_KEY, JSON.stringify(state));
+      updateHeader();
+      if (sync && window.TTFamilySync) {
+        const p = getProf(), caught = [], shiny = [];
+        Object.entries(p).forEach(([id, r]) => { if (isOwned(r)) caught.push(+id); if (r.shiny) shiny.push(+id); });
+        window.TTFamilySync.scheduleMemberSync({ nickname: state.activeProfile==="tahee"?"태희":"태경", caught, shiny });
+      }
+    }
+
+    async function fetchMeta(id) {
+      if (meta[id]?.ko && meta[id]?.types?.length) return meta[id];
+      try {
+        const [pr, sr] = await Promise.all([
+          fetch(`https://pokeapi.co/api/v2/pokemon/${id}`),
+          fetch(`https://pokeapi.co/api/v2/pokemon-species/${id}`)
+        ]);
+        const p = pr.ok ? await pr.json() : null;
+        const s = sr.ok ? await sr.json() : null;
+        meta[id] = {
+          ko: s?.names?.find(n => n.language?.name==="ko")?.name || getName(id),
+          types: p?.types?.map(x => x.type.name) || getTypes(id)
+        };
+        localStorage.setItem(M_KEY, JSON.stringify(meta));
+      } catch {}
+      return meta[id] || { ko: getName(id), types: getTypes(id) };
+    }
+
+    function updateHeader() {
+      const isT = state.activeProfile === "tahee";
+      $("btnProfileTahee").className = `btn-tap py-1 rounded-lg border-2 text-xs font-extrabold ${isT?"bg-pink-50 border-pink-400 text-pink-800":"bg-white border-slate-200 text-slate-400"}`;
+      $("btnProfileTaegyeong").className = `btn-tap py-1 rounded-lg border-2 text-xs font-extrabold ${!isT?"bg-amber-50 border-amber-400 text-amber-800":"bg-white border-slate-200 text-slate-400"}`;
+      $("btnGlobalShiny").className = `btn-tap h-7 px-2 rounded-lg border text-[11px] font-bold ${globalShiny?"bg-amber-400 text-white border-amber-500":"bg-amber-50 text-amber-800 border-amber-300"}`;
+      let o=0,n=0,s=0,sh=0;
+      Object.values(getProf()).forEach(r => { if (isOwned(r)) o++; if (r.normal) n++; if (r.shiny) s++; if (r.shadow) sh++; });
+      const pct = ((o/TOTAL)*100).toFixed(1);
+      $("headerProgressText").textContent = `보유 ${o.toLocaleString()} / ${TOTAL.toLocaleString()}`;
+      $("headerProgressPct").textContent = `${pct}%`;
+      $("headerProgressBar").style.width = `${pct}%`;
+      $("statNormal").textContent = n; $("statShiny").textContent = s; $("statShadow").textContent = sh;
+    }
+
+    function switchTab(t) {
+      tab = t;
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        const a = b.dataset.tab === t;
+        if (b.closest("#mobileNav")) b.className = `btn-tap flex flex-col items-center py-1 rounded-lg ${a?"bg-red-50 text-[#ef5350]":"text-slate-500"}`;
+        else b.className = `btn-tap px-3 py-1 rounded-lg border text-xs font-extrabold ${a?"bg-[#ef5350] text-white border-[#ef5350]":"bg-white border-slate-200 text-slate-600"}`;
+      });
+      ["Dex","Raid","Type","Quiz","Compare"].forEach(k => $("view"+k).classList.toggle("hidden", k.toLowerCase() !== t));
+      if (t==="dex") renderDex();
+      if (t==="raid") renderRaid();
+      if (t==="type") renderCalc();
+      if (t==="quiz") { updateQuizUI(); if (!quizCur) nextQuiz(); }
+      if (t==="compare") renderCompare();
+    }
+
+    function renderDex() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const g = $("genFilter").value, st = $("statusFilter").value, ty = $("typeFilter").value;
+      $("btnResetFilters").classList.toggle("hidden", !q && g==="all" && st==="all" && ty==="all");
+      $("typeFilterHint").classList.toggle("hidden", ty==="all");
+      const p = getProf(), ids = [];
+      for (let i=1; i<=TOTAL; i++) {
+        if (g!=="all" && getGen(i)!==+g) continue;
+        if (q && !String(i).includes(q) && !getName(i).toLowerCase().includes(q)) continue;
+        const r = p[i];
+        if (st==="owned" && !isOwned(r)) continue;
+        if (st==="unowned" && isOwned(r)) continue;
+        if (["normal","shiny","shadow","lucky","favorite"].includes(st) && !r?.[st]) continue;
+        if (ty!=="all" && !getTypes(i).includes(ty)) continue;
+        ids.push(i);
+      }
+      $("resultCount").textContent = ids.length.toLocaleString();
+      $("dexEmpty").classList.toggle("hidden", ids.length > 0);
+      $("loadMoreWrap").classList.toggle("hidden", ids.length <= visible);
+      $("btnLoadMore").textContent = `더 보기 (${Math.min(visible,ids.length)} / ${ids.length})`;
+      $("pokedexGrid").innerHTML = ids.slice(0, visible).map(id => {
+        const r = p[id] || {}, owned = isOwned(r);
+        return `
+        <div class="bg-white rounded-xl border ${owned?"border-red-300 shadow-sm":"border-slate-200"} p-2 flex flex-col gap-1 cursor-pointer" data-open="${id}">
+          <div class="flex justify-between text-[10px] font-bold">
+            <span class="text-slate-400">#${String(id).padStart(4,"0")}</span>
+            <button type="button" data-q="${id}" data-f="favorite">${r.favorite?"⭐":"☆"}</button>
+          </div>
+          <div class="h-20 bg-[#fff8f0] rounded-lg flex items-center justify-center">
+            <img src="${imgUrl(id, globalShiny)}" loading="lazy" class="w-16 h-16 object-contain ${owned?"":"opacity-50 grayscale-[35%]"}" alt=""/>
+          </div>
+          <div class="text-[11px] font-extrabold text-center truncate">${getName(id)}</div>
+          <div class="grid grid-cols-3 gap-0.5">
+            <button type="button" data-q="${id}" data-f="normal" class="btn-tap py-1 rounded text-[10px] font-bold border ${r.normal?"bg-blue-500 text-white border-blue-500":"bg-slate-50 text-slate-500"}">일</button>
+            <button type="button" data-q="${id}" data-f="shiny" class="btn-tap py-1 rounded text-[10px] font-bold border ${r.shiny?"bg-amber-400 text-white border-amber-400":"bg-slate-50 text-slate-500"}">이</button>
+            <button type="button" data-q="${id}" data-f="shadow" class="btn-tap py-1 rounded text-[10px] font-bold border ${r.shadow?"bg-purple-600 text-white border-purple-600":"bg-slate-50 text-slate-500"}">그</button>
+          </div>
+        </div>`;
+      }).join("");
+      $("pokedexGrid").querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        const r = getRec(+b.dataset.q); r[b.dataset.f] = !r[b.dataset.f];
+        save(true); renderDex();
+      }));
+      $("pokedexGrid").querySelectorAll("[data-open]").forEach(c => c.addEventListener("click", () => openDetail(+c.dataset.open)));
+    }
+
+    async function openDetail(id) {
+      detailId = id; detailShiny = globalShiny;
+      $("detailModal").classList.remove("hidden");
+      renderDetail();
+      await fetchMeta(id);
+      if (!$("detailModal").classList.contains("hidden") && detailId===id) renderDetail();
+    }
+    function renderDetail() {
+      const r = getRec(detailId), types = getTypes(detailId);
+      $("detailNum").textContent = "#" + String(detailId).padStart(4,"0");
+      $("detailName").textContent = getName(detailId);
+      $("detailGen").textContent = getGen(detailId) + "세대";
+      $("detailImg").src = imgUrl(detailId, detailShiny);
+      $("btnDetailViewShiny").className = `btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold ${detailShiny?"bg-amber-400 text-white border-amber-400":"bg-white text-amber-700 border-amber-200"}`;
+      $("btnDetailFavorite").textContent = r.favorite ? "⭐ 즐겨찾기됨" : "☆ 즐겨찾기";
+      $("detailTypes").innerHTML = types.length ? types.map(badge).join("") : `<span class="text-[10px] text-slate-400">불러오는 중...</span>`;
+      const cls = (on, c) => `btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold ${on?c:"bg-white text-slate-600 border-slate-200"}`;
+      $("btnCatchNormal").className = cls(r.normal, "bg-blue-500 text-white border-blue-500");
+      $("btnCatchShiny").className = cls(r.shiny, "bg-amber-400 text-white border-amber-400");
+      $("btnCatchShadow").className = cls(r.shadow, "bg-purple-600 text-white border-purple-600");
+      $("btnCatchLucky").className = cls(r.lucky, "bg-yellow-400 text-slate-900 border-yellow-500");
+      $("detailCpInput").value = r.cp || "";
+      $("detailStarSelect").value = r.star==="" ? "" : String(r.star);
+      if (!types.length) $("detailWeakness").innerHTML = "-";
+      else {
+        const m = calcMult(types);
+        const x4 = TYPES.filter(t => m[t.en]>=4).map(t => badge(t.en)).join(" ") || "-";
+        const x2 = TYPES.filter(t => m[t.en]===2).map(t => badge(t.en)).join(" ") || "-";
+        $("detailWeakness").innerHTML = `<div><b>4배:</b> ${x4}</div><div><b>2배:</b> ${x2}</div>`;
+      }
+    }
+
+    function renderRaid() {
+      $("btnRaidSubBoss").className = `btn-tap py-1.5 rounded-lg border text-xs font-extrabold ${raidSub==="boss"?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`;
+      $("btnRaidSubWeekly").className = `btn-tap py-1.5 rounded-lg border text-xs font-extrabold ${raidSub==="weekly"?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`;
+      $("raidFilterBar").classList.toggle("hidden", raidSub!=="boss");
+      document.querySelectorAll("[data-raid-filter]").forEach(b => b.className = `btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold ${b.dataset.raidFilter===raidFilter?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`);
+      if (raidSub==="weekly") {
+        $("raidContent").innerHTML = WEEKLY.map(e => `<div class="bg-white rounded-xl border border-orange-200 p-3"><div class="flex justify-between"><b class="text-xs">${e.title}</b><span class="text-[10px] text-orange-700 font-bold">${e.date}</span></div><div class="text-[11px] text-slate-600 mt-1">${e.desc}</div></div>`).join("");
+        return;
+      }
+      const list = RAID_BOSSES.filter(b => raidFilter==="all" || b.status===raidFilter || b.tier===raidFilter);
+      $("raidContent").innerHTML = list.map(b => `
+        <div class="bg-white rounded-xl border border-orange-200 p-2.5 flex items-center gap-3 cursor-pointer" data-rb="${b.id}">
+          <img src="${imgUrl(b.id)}" class="w-14 h-14 object-contain" alt=""/>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] font-bold text-orange-600">${b.tier==="mega"?"메가":b.tier==="shadow"?"그림자":"5성 전설"} · ${b.date}</div>
+            <div class="text-sm font-extrabold">${b.name}</div>
+            <div class="flex gap-1 mt-0.5">${b.types.map(badge).join("")}</div>
+          </div>
+          <span class="text-xs font-bold text-orange-600">TOP 6 ▶</span>
+        </div>`).join("");
+      $("raidContent").querySelectorAll("[data-rb]").forEach(c => c.addEventListener("click", () => {
+        const b = RAID_BOSSES.find(x => x.id === +c.dataset.rb);
+        const m = calcMult(b.types);
+        $("rdBossName").textContent = b.name;
+        $("rdBossImg").src = imgUrl(b.id);
+        $("rdBossTypes").innerHTML = b.types.map(badge).join("");
+        $("rdWeakBadges").innerHTML = TYPES.filter(t => m[t.en]>=2).map(t => badge(t.en)+`<b>${m[t.en]}x</b>`).join(" ");
+        const p = getProf(), mine = [];
+        Object.entries(p).forEach(([id, r]) => {
+          if (!isOwned(r)) return;
+          const ts = getTypes(+id), bm = ts.length ? Math.max(...ts.map(t => m[t]||1)) : 1;
+          const sc = (bm*1000 + (Number(r.star)||0)*80 + (Number(r.cp)||0)*0.25) * (r.shadow?1.15:1);
+          mine.push({id:+id, bm, cp:r.cp||0, star:r.star, sh:r.shadow, sc});
+        });
+        mine.sort((a,b) => b.sc - a.sc);
+        $("rdMyTop6").innerHTML = mine.slice(0,6).map((x,i) => `<div class="bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex justify-between text-xs"><span><b>${i+1}. ${getName(x.id)}</b> ${x.sh?"그림자":""}</span><span>CP ${x.cp||"-"} / ${x.bm}x</span></div>`).join("") || `<div class="text-xs text-slate-400">보유 포켓몬이 없습니다.</div>`;
+        const all = COUNTERS.map(x => ({...x, bm: Math.max(...x.types.map(t => m[t]||1))})).sort((a,b) => (b.bm*100+b.p)-(a.bm*100+a.p)).slice(0,6);
+        $("rdAllTop6").innerHTML = all.map((x,i) => `<div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex justify-between text-xs"><span><b>${i+1}. ${x.name}</b></span><span class="font-bold text-rose-600">${x.bm}배</span></div>`).join("");
+        $("raidDetailModal").classList.remove("hidden");
+      }));
+    }
+
+    function renderCalc() {
+      $("calcSelected").innerHTML = calcSel.length ? calcSel.map(badge).join(" ") : `<span class="text-slate-400">타입 선택 (최대 2개)</span>`;
+      $("calcTypeButtons").innerHTML = TYPES.map(t => `<button type="button" data-ct="${t.en}" class="btn-tap py-1.5 rounded-lg text-[11px] font-bold border-2 ${calcSel.includes(t.en)?"border-slate-900":"border-transparent"}" style="background:${t.bg};color:${t.dark?"#1e293b":"#fff"}">${t.ko}</button>`).join("");
+      $("calcTypeButtons").querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => {
+        const t = b.dataset.ct;
+        if (calcSel.includes(t)) calcSel = calcSel.filter(x => x!==t);
+        else calcSel = calcSel.length<2 ? [...calcSel, t] : [calcSel[1], t];
+        renderCalc();
+      }));
+      if (!calcSel.length) { $("calcResult").textContent = "위에서 타입을 선택하세요."; return; }
+      const m = calcMult(calcSel);
+      const grp = fn => TYPES.filter(t => fn(m[t.en])).map(t => badge(t.en)).join(" ") || "-";
+      $("calcResult").innerHTML = `<div><b>4배:</b> ${grp(v=>v>=4)}</div><div><b>2배:</b> ${grp(v=>v===2)}</div><div><b>반감(0.5배):</b> ${grp(v=>v===0.5)}</div><div><b>무효(0배):</b> ${grp(v=>v===0)}</div>`;
+    }
+
+    function updateQuizUI() {
+      $("quizStreak").textContent = qStats.streak; $("quizBest").textContent = qStats.best; $("quizScore").textContent = qStats.score;
+    }
+    function nextQuiz() {
+      quizDone = false;
+      const pool = Object.keys(SEED_NAMES).map(Number);
+      const ans = pool[Math.floor(Math.random()*pool.length)];
+      const opts = [ans];
+      while (opts.length<4) { const r = pool[Math.floor(Math.random()*pool.length)]; if (!opts.includes(r)) opts.push(r); }
+      opts.sort(() => Math.random()-0.5);
+      quizCur = ans;
+      $("quizImg").src = imgUrl(ans);
+      $("quizImg").classList.add("silhouette");
+      $("quizMsg").textContent = "이 포켓몬은 누구일까요?";
+      $("btnQuizNext").classList.add("hidden");
+      $("quizOptions").innerHTML = opts.map(id => `<button type="button" data-qo="${id}" class="btn-tap py-2 rounded-xl border border-violet-200 bg-violet-50 text-xs font-extrabold">${getName(id)}</button>`).join("");
+      $("quizOptions").querySelectorAll("[data-qo]").forEach(b => b.addEventListener("click", () => {
+        if (quizDone) return; quizDone = true;
+        $("quizImg").classList.remove("silhouette");
+        if (+b.dataset.qo === ans) {
+          qStats.streak++; qStats.score+=10; qStats.best = Math.max(qStats.best, qStats.streak);
+          b.className = "py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold";
+          $("quizMsg").textContent = `정답! ${getName(ans)}!`;
+        } else {
+          qStats.streak = 0;
+          b.className = "py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold";
+          $("quizMsg").textContent = `정답은 ${getName(ans)}!`;
+        }
+        localStorage.setItem(Q_KEY, JSON.stringify(qStats));
+        updateQuizUI();
+        $("btnQuizNext").classList.remove("hidden");
+      }));
+    }
+
+    function renderCompare() {
+      document.querySelectorAll("[data-compare-filter]").forEach(b => b.className = `btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold ${b.dataset.compareFilter===cmpFilter?"bg-pink-500 text-white border-pink-500":"bg-white text-slate-600"}`);
+      const pT = getProf("tahee"), pG = getProf("taegyeong");
+      const t2g=[], g2t=[], bm=[];
+      for (let i=1;i<=TOTAL;i++) {
+        const a=isOwned(pT[i]), b=isOwned(pG[i]);
+        if (a && !b) t2g.push(i); else if (!a && b) g2t.push(i); else if (!a && !b) bm.push(i);
+      }
+      const chips = (arr, c) => arr.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${arr.slice(0,36).map(id=>`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c}">#${id} ${getName(id)}</span>`).join("")}</div>` : `<div class="text-xs text-slate-400 mt-1">없음</div>`;
+      if (cmpFilter==="t2g") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">태희→태경 (${t2g.length})</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>`;
+      else if (cmpFilter==="g2t") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">태경→태희 (${g2t.length})</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
+      else if (cmpFilter==="bothMissing") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border"><b class="text-xs">함께 미보유 (${bm.length})</b>${chips(bm,"bg-slate-100 text-slate-700")}</div>`;
+      else $("compareContent").innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white rounded-xl p-2.5 border border-pink-200"><div class="text-[10px] text-slate-500">태희→태경</div><div class="text-base font-extrabold text-pink-600">${t2g.length}</div></div>
+          <div class="bg-white rounded-xl p-2.5 border border-amber-200"><div class="text-[10px] text-slate-500">태경→태희</div><div class="text-base font-extrabold text-amber-600">${g2t.length}</div></div>
+          <div class="bg-white rounded-xl p-2.5 border"><div class="text-[10px] text-slate-500">함께 미보유</div><div class="text-base font-extrabold">${bm.length}</div></div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">태희→태경 추천</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>
+        <div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">태경→태희 추천</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
+    }
+
+    // 이벤트 연결
+    $("typeFilter").innerHTML = `<option value="all">타입: 전체</option>` + TYPES.map(t => `<option value="${t.en}">${t.ko}</option>`).join("");
+    $("btnGlobalShiny").onclick = () => { globalShiny = !globalShiny; updateHeader(); renderDex(); };
+    $("btnOpenParent").onclick = () => $("parentModal").classList.remove("hidden");
+    $("btnFamilyFab").onclick = () => $("familyModal").classList.remove("hidden");
+    $("btnProfileTahee").onclick = () => { state.activeProfile="tahee"; save(false); renderDex(); if(tab==="compare") renderCompare(); };
+    $("btnProfileTaegyeong").onclick = () => { state.activeProfile="taegyeong"; save(false); renderDex(); if(tab==="compare") renderCompare(); };
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    $("searchInput").oninput = () => { visible=PAGE; renderDex(); };
+    ["genFilter","statusFilter","typeFilter"].forEach(id => $(id).onchange = () => { visible=PAGE; renderDex(); });
+    $("btnResetFilters").onclick = () => { $("searchInput").value=""; $("genFilter").value="all"; $("statusFilter").value="all"; $("typeFilter").value="all"; visible=PAGE; renderDex(); };
+    $("btnLoadMore").onclick = () => { visible += PAGE; renderDex(); };
+    $("btnRaidSubBoss").onclick = () => { raidSub="boss"; renderRaid(); };
+    $("btnRaidSubWeekly").onclick = () => { raidSub="weekly"; renderRaid(); };
+    document.querySelectorAll("[data-raid-filter]").forEach(b => b.onclick = () => { raidFilter=b.dataset.raidFilter; renderRaid(); });
+    $("btnCalcReset").onclick = () => { calcSel=[]; renderCalc(); };
+    $("btnQuizCry").onclick = () => { if (quizCur) new Audio(cryUrl(quizCur)).play().catch(()=>{}); };
+    $("btnQuizNext").onclick = nextQuiz;
+    document.querySelectorAll("[data-compare-filter]").forEach(b => b.onclick = () => { cmpFilter=b.dataset.compareFilter; renderCompare(); });
+    $("btnDetailViewShiny").onclick = () => { detailShiny=!detailShiny; renderDetail(); };
+    $("btnDetailFavorite").onclick = () => { const r=getRec(detailId); r.favorite=!r.favorite; save(true); renderDetail(); renderDex(); };
+    $("btnDetailCry").onclick = () => new Audio(cryUrl(detailId)).play().catch(()=>{});
+    [["btnCatchNormal","normal"],["btnCatchShiny","shiny"],["btnCatchShadow","shadow"],["btnCatchLucky","lucky"]].forEach(([bid,f]) => {
+      $(bid).onclick = () => { const r=getRec(detailId); r[f]=!r[f]; save(true); renderDetail(); renderDex(); };
+    });
+    $("detailCpInput").onchange = () => { getRec(detailId).cp = +$("detailCpInput").value || 0; save(true); };
+    $("detailStarSelect").onchange = () => { getRec(detailId).star = $("detailStarSelect").value; save(true); };
+    $("btnDetailPrev").onclick = () => openDetail(detailId>1?detailId-1:TOTAL);
+    $("btnDetailNext").onclick = () => openDetail(detailId<TOTAL?detailId+1:1);
+
+    const applyBulk = flag => {
+      const f = $("bulkField").value, ids = new Set();
+      $("bulkInput").value.split(/[\s,]+/).forEach(tok => {
+        const m = tok.match(/^(\d+)-(\d+)$/);
+        if (m) { for (let i=Math.min(+m[1],+m[2]); i<=Math.max(+m[1],+m[2]); i++) if (i>=1 && i<=TOTAL) ids.add(i); }
+        else if (/^\d+$/.test(tok) && +tok>=1 && +tok<=TOTAL) ids.add(+tok);
+      });
+      if (!ids.size) return toast("번호를 입력해 주세요.");
+      ids.forEach(id => getRec(id)[f] = flag);
+      save(true); renderDex(); toast(`${ids.size}마리 ${flag?"체크":"해제"} 완료`);
+    };
+    $("btnBulkOn").onclick = () => applyBulk(true);
+    $("btnBulkOff").onclick = () => applyBulk(false);
+    $("btnPreloadStart").onclick = async () => {
+      abortPre = false;
+      $("btnPreloadStart").classList.add("hidden");
+      $("btnPreloadStop").classList.remove("hidden");
+      $("preloadStatus").classList.remove("hidden");
+      for (let i=1;i<=TOTAL;i++) {
+        if (abortPre) break;
+        await fetchMeta(i);
+        if (i%10===0 || i===TOTAL) $("preloadStatus").textContent = `${i} / ${TOTAL}`;
+      }
+      $("btnPreloadStart").classList.remove("hidden");
+      $("btnPreloadStop").classList.add("hidden");
+      renderDex(); toast(abortPre?"중지됨":"한글 이름 완료!");
+    };
+    $("btnPreloadStop").onclick = () => { abortPre = true; };
+    const dl = (txt, fn, mime) => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:mime})); a.download=fn; a.click(); };
+    $("btnExportCsv").onclick = () => {
+      const p=getProf(), rows=["번호,이름,일반,이로치,그림자,반짝이,CP,성급"];
+      for (let i=1;i<=TOTAL;i++) { const r=p[i]||{}; rows.push(`${i},"${getName(i)}",${r.normal?1:0},${r.shiny?1:0},${r.shadow?1:0},${r.lucky?1:0},${r.cp||0},${r.star||""}`); }
+      dl("\uFEFF"+rows.join("\n"), `pokebox_${state.activeProfile}.csv`, "text/csv;charset=utf-8");
+    };
+    $("btnExportJson").onclick = () => dl(JSON.stringify(state,null,2), "tt_pokebox_backup.json", "application/json");
+    $("inputImportJson").onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { try { const j=JSON.parse(rd.result); if (j.profiles) { state=j; save(true); renderDex(); toast("복원 완료!"); } } catch { toast("잘못된 파일입니다."); } };
+      rd.readAsText(f); e.target.value="";
+    };
+    $("btnResetProfile").onclick = () => {
+      if (confirm("현재 프로필 기록을 모두 삭제할까요?")) { state.profiles[state.activeProfile]={}; save(true); renderDex(); toast("초기화 완료"); }
+    };
+    document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.add("hidden"));
+    document.querySelectorAll("[data-backdrop='true']").forEach(m => m.onclick = e => { if (e.target===m) m.classList.add("hidden"); });
+
+    // 가족 모달 탭 전환
+    document.querySelectorAll("[data-ftab]").forEach(b => b.onclick = () => {
+      document.querySelectorAll("[data-ftab]").forEach(x => x.className = `py-1.5 rounded-lg border font-bold ${x===b?"bg-blue-600 text-white border-blue-600":"bg-slate-50 text-slate-600"}`);
+      ["cfg","members","raids"].forEach(k => $("fp-"+k).classList.toggle("hidden", k!==b.dataset.ftab));
+    });
+
+    updateHeader();
+    switchTab("dex");
+  })();
+  </script>
+
+  <!-- Firebase 실시간 가족 공유 모듈 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLlOFRWuch9IAPaIXBZMyWpYIh-EPd_iA",
+      authDomain: "tt-pokebox.firebaseapp.com",
+      projectId: "tt-pokebox",
+      storageBucket: "tt-pokebox.firebasestorage.app",
+      messagingSenderId: "740205426937",
+      appId: "1:740205426937:web:d18040ac209b79e3f08a28",
+      measurementId: "G-3845QB4XH5"
+    };
+
+    const $ = id => document.getElementById(id);
+    const CFG_KEY = "tt_family_sync_cfg_v1";
+    let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch {}
+    let user = null, unsubs = [], syncT = null;
+
+    $("fCode").value = cfg.familyCode || "";
+    $("fNick").value = cfg.nickname || "";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const setSt = m => { $("fStatus").textContent = "상태: " + m; };
+    const sub = code => {
+      unsubs.forEach(u => u()); unsubs = [];
+      if (!user || !code || code.length < 6) return;
+      unsubs.push(onSnapshot(collection(db, "families", code, "members"), snap => {
+        const rows = snap.docs.map(d => d.data()).map(m => `<tr><td><b>${m.nickname||"익명"}</b></td><td>${(m.caught||[]).length}종</td><td>${(m.shiny||[]).length}종</td></tr>`).join("");
+        $("fp-members").innerHTML = rows ? `<table class="w-full border-collapse compact-table"><thead><tr class="bg-slate-100"><th>닉네임</th><th>보유</th><th>이로치</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="text-slate-400">아직 구성원이 없습니다.</div>`;
+      }, e => setSt("구성원 오류: "+e.message)));
+
+      unsubs.push(onSnapshot(collection(db, "families", code, "raids"), snap => {
+        $("fRaidList").innerHTML = snap.docs.map(d => {
+          const r = d.data(), ms = r.members || {}, joined = user && ms[user.uid];
+          return `<div class="border rounded-lg p-2 bg-slate-50 space-y-1">
+            <div class="flex justify-between"><b>${r.bossName}</b><span>${r.schedule}</span></div>
+            <div class="text-[11px] text-slate-600">참여: ${Object.values(ms).map(v=>v.name).join(", ")||"없음"}</div>
+            <div class="flex gap-1">
+              <button data-rj="${d.id}" data-act="${joined?"leave":"join"}" class="px-2 py-0.5 rounded text-white font-bold ${joined?"bg-slate-500":"bg-emerald-600"}">${joined?"취소":"참여"}</button>
+              <button data-rj="${d.id}" data-act="del" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">삭제</button>
+            </div>
+          </div>`;
+        }).join("") || `<div class="text-slate-400">예정된 레이드방이 없습니다.</div>`;
+        $("fRaidList").querySelectorAll("[data-rj]").forEach(b => b.onclick = async () => {
+          const ref = doc(db, "families", code, "raids", b.dataset.rj);
+          if (b.dataset.act==="join") await updateDoc(ref, { [`members.${user.uid}`]: { name: cfg.nickname||"익명" } });
+          if (b.dataset.act==="leave") await updateDoc(ref, { [`members.${user.uid}`]: deleteField() });
+          if (b.dataset.act==="del") await deleteDoc(ref);
+        });
+      }, e => setSt("레이드 오류: "+e.message)));
+      setSt(`연결됨 (${code})`);
+    };
+
+    const push = async () => {
+      if (!user || !cfg.familyCode || cfg.familyCode.length<6) return;
+      await setDoc(doc(db, "families", cfg.familyCode, "members", user.uid), {
+        nickname: cfg.nickname||"익명", caught: cfg.caught||[], shiny: cfg.shiny||[], updatedAt: serverTimestamp()
+      }, { merge: true });
+    };
+
+    $("fSaveBtn").onclick = async () => {
+      const code = $("fCode").value.trim().toUpperCase();
+      if (code.length<6) return alert("가족 코드는 6자 이상 입력해 주세요.");
+      cfg = { ...cfg, familyCode: code, nickname: $("fNick").value.trim()||"익명" };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      try { sub(code); await push(); setSt(`저장 및 연결 완료 (${code})`); } catch (e) { setSt("오류: "+e.message); }
+    };
+
+    $("fRaidAdd").onclick = async () => {
+      if (!user || !cfg.familyCode) return alert("먼저 설정 탭에서 가족 코드를 저장해 주세요.");
+      const bossName = $("fRaidBoss").value.trim(), schedule = $("fRaidTime").value.trim();
+      if (!bossName || !schedule) return alert("보스명과 일시를 입력하세요.");
+      await addDoc(collection(db, "families", cfg.familyCode, "raids"), {
+        bossName, schedule, members: { [user.uid]: { name: cfg.nickname||"익명" } }, createdAt: serverTimestamp()
+      });
+      $("fRaidBoss").value=""; $("fRaidTime").value="";
+    };
+
+    window.TTFamilySync = {
+      scheduleMemberSync(partial) {
+        cfg = { ...cfg, ...partial };
+        localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        clearTimeout(syncT);
+        syncT = setTimeout(() => { push().catch(()=>{}); }, 2000);
+      }
+    };
+
+    onAuthStateChanged(auth, u => {
+      if (u) { user = u; if (cfg.familyCode?.length>=6) sub(cfg.familyCode); }
+      else signInAnonymously(auth).catch(e => setSt("인증 오류: "+e.message));
+    });
+  </script>
 </body>
 </html>
