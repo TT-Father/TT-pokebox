@@ -48,7 +48,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="btnGlobalShiny" class="btn-tap h-7 px-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-bold">✨ 이로치</button>
-          <button type="button" id="btnOpenParent" class="btn-tap h-7 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-[11px] font-bold">⚙️ 설정</button>
+          <button type="button" id="btnOpenParent" class="btn-tap h-7 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-[11px] font-bold">⚙️ 부모님 설정</button>
         </div>
       </div>
 
@@ -91,7 +91,10 @@
     <section id="viewDex" class="space-y-2.5">
       <div class="bg-white rounded-xl border border-red-100 p-2 space-y-1.5 shadow-sm">
         <div class="flex gap-1.5">
-          <input id="searchInput" type="text" placeholder="번호(예: 25) 또는 한글 이름 검색..." class="flex-1 h-8 px-2.5 text-xs rounded-lg bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-300" />
+          <div class="relative flex-1 min-w-0">
+            <input id="searchInput" type="text" placeholder="번호(예: 25) 또는 한글 이름 검색..." class="w-full h-8 pl-2.5 pr-7 text-xs rounded-lg bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-300" />
+            <button type="button" id="btnClearSearch" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold px-1">✕</button>
+          </div>
           <button type="button" id="btnResetFilters" class="hidden btn-tap h-8 px-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">초기화</button>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
@@ -115,7 +118,8 @@
             <option value="shiny">이로치</option>
             <option value="shadow">그림자</option>
             <option value="lucky">반짝이</option>
-            <option value="favorite">즐겨찾기</option>
+            <option value="favorite">⭐ 즐겨찾기</option>
+            <option value="evolved">진화 완료</option>
           </select>
           <select id="typeFilter" class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-1.5 text-[11px] font-bold">
             <option value="all">타입: 전체</option>
@@ -129,8 +133,10 @@
 
       <div id="pokedexGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2"></div>
 
-      <div id="dexEmpty" class="hidden bg-white rounded-xl border p-8 text-center text-xs text-slate-500">
-        조건에 맞는 포켓몬이 없습니다.
+      <div id="dexEmpty" class="hidden bg-white rounded-xl border p-8 text-center space-y-2">
+        <div class="text-2xl">🔍</div>
+        <p class="text-xs font-bold text-slate-600">조건에 맞는 포켓몬이 없습니다.</p>
+        <button type="button" id="btnEmptyReset" class="btn-tap px-3.5 py-1.5 rounded-lg bg-[#ef5350] text-white text-xs font-bold">필터 초기화</button>
       </div>
       <div id="loadMoreWrap" class="text-center pt-1 pb-2">
         <button type="button" id="btnLoadMore" class="btn-tap px-5 py-2 rounded-xl bg-white border border-red-200 text-xs font-extrabold shadow-sm">더 보기</button>
@@ -194,9 +200,10 @@
     <!-- 5. 비교 탭 -->
     <section id="viewCompare" class="hidden space-y-2.5">
       <div class="bg-white rounded-xl border border-pink-200 p-2 flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-compare-filter="all" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">전체</button>
-        <button type="button" data-compare-filter="t2g" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태희→태경</button>
-        <button type="button" data-compare-filter="g2t" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태경→태희</button>
+        <button type="button" data-compare-filter="all" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">전체 비교</button>
+        <button type="button" data-compare-filter="recommended" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">교환 추천</button>
+        <button type="button" data-compare-filter="t2g" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태희→태경 가능</button>
+        <button type="button" data-compare-filter="g2t" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태경→태희 가능</button>
         <button type="button" data-compare-filter="bothMissing" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">함께 미보유</button>
       </div>
       <div id="compareContent" class="space-y-2"></div>
@@ -217,27 +224,29 @@
   <!-- 우측 하단 가족 공유 버튼 -->
   <button type="button" id="btnFamilyFab" class="btn-tap fixed right-3 bottom-16 md:bottom-5 z-40 px-3.5 py-2 rounded-full bg-blue-600 text-white text-xs font-extrabold shadow-lg">👨‍👩‍👧‍👦 가족 공유</button>
 
-  <!-- 상세 모달 -->
+  <!-- ==================== 상세 모달 ==================== -->
   <div id="detailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-3.5 py-2.5 border-b flex items-center justify-between">
         <div class="flex items-center gap-1.5 min-w-0">
           <span id="detailNum" class="text-[11px] font-bold text-slate-500">#0001</span>
-          <h2 id="detailName" class="text-sm font-extrabold truncate">이상해씨</h2>
+          <h2 id="detailName" class="text-sm sm:text-base font-extrabold truncate">이상해씨</h2>
           <span id="detailGen" class="px-1.5 py-0.5 rounded bg-red-50 text-red-600 text-[10px] font-bold">1세대</span>
         </div>
         <button type="button" data-close="detailModal" class="w-7 h-7 rounded-full bg-slate-100 text-xs font-bold">✕</button>
       </div>
       <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
-        <div class="flex gap-3 items-center">
-          <div class="w-28 h-28 rounded-xl bg-[#fff8f0] border border-red-100 p-2 flex items-center justify-center shrink-0">
+        <div class="flex flex-col sm:flex-row gap-3 items-center">
+          <div class="relative w-32 h-32 rounded-2xl bg-[#fff8f0] border border-red-100 p-2 flex items-center justify-center shrink-0">
             <img id="detailImg" src="" alt="" class="w-full h-full object-contain" />
+            <span id="detailShinyMark" class="hidden absolute top-1.5 right-1.5 text-sm">✨</span>
           </div>
-          <div class="flex-1 space-y-1.5">
+          <div class="flex-1 w-full space-y-1.5">
             <div class="flex flex-wrap gap-1">
-              <button type="button" id="btnDetailViewShiny" class="btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold">✨ 이로치 보기</button>
+              <button type="button" id="btnDetailViewNormal" class="btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold">일반 모습</button>
+              <button type="button" id="btnDetailViewShiny" class="btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold">✨ 이로치</button>
               <button type="button" id="btnDetailFavorite" class="btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold">☆ 즐겨찾기</button>
-              <button type="button" id="btnDetailCry" class="btn-tap px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-bold">🔊 울음</button>
+              <button type="button" id="btnDetailCry" class="btn-tap px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-bold">🔊 울음소리</button>
             </div>
             <div id="detailTypes" class="flex flex-wrap gap-1"></div>
             <div class="grid grid-cols-4 gap-1">
@@ -247,7 +256,7 @@
               <button type="button" id="btnCatchLucky" class="btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold">반짝이</button>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
-              <input id="detailCpInput" type="number" placeholder="최고 CP" class="h-8 px-2 rounded-lg border border-slate-200 text-xs font-bold" />
+              <input id="detailCpInput" type="number" inputmode="numeric" min="0" placeholder="최고 CP" class="h-8 px-2 rounded-lg border border-slate-200 text-xs font-bold" />
               <select id="detailStarSelect" class="h-8 px-1.5 rounded-lg border border-slate-200 text-xs font-bold">
                 <option value="">성급: 미지정</option>
                 <option value="0">0성</option>
@@ -257,48 +266,83 @@
                 <option value="4">4성(백점)</option>
               </select>
             </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="flex items-center justify-between bg-slate-50 rounded-lg px-2 py-1 border border-slate-200">
+                <span class="text-[11px] font-extrabold text-slate-500">강화</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btnDetailPowerDown" class="btn-tap w-6 h-6 rounded bg-white border border-slate-200 text-xs font-extrabold">−</button>
+                  <span id="detailPowerVal" class="min-w-[1.5rem] text-center text-xs font-extrabold">0</span>
+                  <button type="button" id="btnDetailPowerUp" class="btn-tap w-6 h-6 rounded bg-white border border-slate-200 text-xs font-extrabold">+</button>
+                </div>
+              </div>
+              <button type="button" id="btnDetailEvolved" class="btn-tap py-1.5 rounded-lg border text-xs font-extrabold">진화 완료</button>
+            </div>
           </div>
         </div>
+
+        <!-- 다중 보유 개체 관리 -->
+        <div class="bg-sky-50/70 rounded-xl p-2.5 border border-sky-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-sky-900">📦 내 보유 개체 (<span id="instCount">0</span>)</span>
+              <span id="instMaxCpBadge" class="hidden px-2 py-0.5 rounded-full bg-white border border-sky-200 text-[10px] font-extrabold text-sky-700"></span>
+            </div>
+            <button type="button" id="btnAddInst" class="btn-tap px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-extrabold">+ 개체 추가</button>
+          </div>
+          <div id="instList" class="space-y-1.5"></div>
+        </div>
+
         <div class="bg-slate-50 rounded-xl p-2.5 border text-xs space-y-1">
-          <div class="font-extrabold">⚔️ 방어 약점</div>
+          <div class="font-extrabold">⚔️ 방어 약점 요약 (4배 / 2배)</div>
           <div id="detailWeakness" class="space-y-1"></div>
         </div>
       </div>
       <div class="px-3.5 py-2 border-t bg-slate-50 flex justify-between pb-safe">
-        <button type="button" id="btnDetailPrev" class="btn-tap px-3 py-1.5 rounded-lg bg-white border text-xs font-bold">◀ 이전</button>
-        <button type="button" id="btnDetailNext" class="btn-tap px-3 py-1.5 rounded-lg bg-white border text-xs font-bold">다음 ▶</button>
+        <button type="button" id="btnDetailPrev" class="btn-tap px-3.5 py-1.5 rounded-lg bg-white border text-xs font-bold">◀ 이전</button>
+        <button type="button" id="btnDetailNext" class="btn-tap px-3.5 py-1.5 rounded-lg bg-white border text-xs font-bold">다음 ▶</button>
       </div>
     </div>
   </div>
 
-  <!-- 레이드 TOP 6 모달 -->
+  <!-- ==================== 레이드 TOP 6 모달 ==================== -->
   <div id="raidDetailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-3.5 py-2.5 border-b flex items-center justify-between bg-orange-50">
-        <h2 id="rdBossName" class="text-sm font-extrabold">레이드 보스</h2>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="rdTierBadge" class="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold shrink-0">5성 전설</span>
+          <h2 id="rdBossName" class="text-sm font-extrabold truncate">레이드 보스</h2>
+        </div>
         <button type="button" data-close="raidDetailModal" class="w-7 h-7 rounded-full bg-white text-xs font-bold">✕</button>
       </div>
       <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
         <div class="flex gap-3 items-center bg-[#fff8f0] rounded-xl p-2.5 border border-orange-100">
-          <img id="rdBossImg" src="" alt="" class="w-16 h-16 object-contain" />
-          <div class="space-y-1">
+          <img id="rdBossImg" src="" alt="" class="w-16 h-16 object-contain shrink-0" />
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span id="rdStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"></span>
+              <span id="rdDateText" class="text-[11px] font-bold text-slate-500"></span>
+            </div>
             <div id="rdBossTypes" class="flex flex-wrap gap-1"></div>
             <div id="rdWeakBadges" class="flex flex-wrap gap-1 text-[10px]"></div>
+            <button type="button" id="btnRdOpenDex" class="btn-tap px-2.5 py-1 rounded-lg bg-white border border-red-200 text-[#ef5350] text-[10px] font-extrabold">📖 도감에서 열기</button>
           </div>
         </div>
         <div class="space-y-1.5">
-          <h3 class="text-xs font-extrabold text-sky-900">🛡️ 내 보유 최고 조합 (TOP 6)</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-sky-900">🛡️ 내 보유 포켓몬 최고 조합 (TOP 6)</h3>
+            <span id="rdMyProfileBadge" class="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-700"></span>
+          </div>
           <div id="rdMyTop6" class="space-y-1"></div>
         </div>
         <div class="space-y-1.5">
-          <h3 class="text-xs font-extrabold text-amber-900">🏆 전체 추천 카운터 (TOP 6)</h3>
+          <h3 class="text-xs font-extrabold text-amber-900">🏆 전체 포켓몬 추천 카운터 (TOP 6)</h3>
           <div id="rdAllTop6" class="space-y-1"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 부모님 설정 모달 -->
+  <!-- ==================== 부모님 설정 모달 ==================== -->
   <div id="parentModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-3.5 py-2.5 border-b flex justify-between items-center">
@@ -308,6 +352,7 @@
       <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs">
         <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 space-y-1.5">
           <div class="font-extrabold text-amber-900">✅ 도감번호 일괄 체크 (현재 프로필)</div>
+          <p class="text-[10px] text-amber-800">쉼표, 공백, 범위(149-151) 입력 가능</p>
           <textarea id="bulkInput" rows="2" placeholder="예: 1, 4, 7, 25, 149-151" class="w-full p-1.5 rounded-lg border border-amber-300 bg-white"></textarea>
           <div class="flex gap-1.5">
             <select id="bulkField" class="flex-1 h-8 px-1.5 rounded-lg border border-amber-300 bg-white font-bold">
@@ -315,20 +360,26 @@
               <option value="shiny">이로치</option>
               <option value="shadow">그림자</option>
               <option value="lucky">반짝이</option>
+              <option value="favorite">⭐ 즐겨찾기</option>
             </select>
-            <button type="button" id="btnBulkOn" class="px-3 rounded-lg bg-amber-500 text-white font-bold">체크</button>
+            <button type="button" id="btnBulkOn" class="px-3 rounded-lg bg-amber-500 text-white font-bold">일괄 체크</button>
             <button type="button" id="btnBulkOff" class="px-2.5 rounded-lg bg-white border border-amber-300 font-bold">해제</button>
           </div>
         </div>
         <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-200 space-y-1.5">
-          <div class="font-extrabold text-blue-900">🇰🇷 한글 이름 전체 불러오기</div>
+          <div class="font-extrabold text-blue-900">🇰🇷 한글 이름 전체 불러오기 (PokeAPI)</div>
           <div class="flex gap-1.5">
-            <button type="button" id="btnPreloadStart" class="flex-1 py-1.5 rounded-lg bg-blue-600 text-white font-bold">시작</button>
+            <button type="button" id="btnPreloadStart" class="flex-1 py-1.5 rounded-lg bg-blue-600 text-white font-bold">불러오기 시작</button>
             <button type="button" id="btnPreloadStop" class="hidden px-3 rounded-lg bg-white border border-blue-300 font-bold">정지</button>
           </div>
-          <div id="preloadStatus" class="text-[11px] font-bold text-blue-700 text-right hidden">0 / 1025</div>
+          <div id="preloadWrap" class="hidden space-y-1">
+            <div class="w-full h-2 bg-blue-100 rounded-full overflow-hidden">
+              <div id="preloadBar" class="h-full bg-blue-600 rounded-full transition-all" style="width:0%"></div>
+            </div>
+            <div id="preloadStatus" class="text-[11px] font-bold text-blue-700 text-right">0 / 1025</div>
+          </div>
         </div>
-        <button type="button" id="btnExportCsv" class="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-left">📥 CSV 내보내기</button>
+        <button type="button" id="btnExportCsv" class="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-left">📥 CSV 내보내기 (엑셀/시트용)</button>
         <button type="button" id="btnExportJson" class="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-left">💾 JSON 백업 다운로드</button>
         <label class="block w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-200 font-bold cursor-pointer">
           📂 JSON 백업 복원
@@ -339,7 +390,7 @@
     </div>
   </div>
 
-  <!-- 가족 공유(Firebase) 모달 -->
+  <!-- ==================== 가족 공유(Firebase) 모달 ==================== -->
   <div id="familyModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden text-xs">
       <div class="px-3.5 py-2.5 border-b flex justify-between items-center bg-blue-50">
@@ -347,9 +398,10 @@
         <button type="button" data-close="familyModal" class="w-7 h-7 rounded-full bg-white text-xs font-bold">✕</button>
       </div>
       <div class="p-3 space-y-2.5 overflow-y-auto">
-        <div class="grid grid-cols-3 gap-1">
+        <div class="grid grid-cols-4 gap-1">
           <button type="button" data-ftab="cfg" class="py-1.5 rounded-lg border font-bold bg-blue-600 text-white border-blue-600">설정</button>
           <button type="button" data-ftab="members" class="py-1.5 rounded-lg border font-bold bg-slate-50 text-slate-600">구성원</button>
+          <button type="button" data-ftab="trades" class="py-1.5 rounded-lg border font-bold bg-slate-50 text-slate-600">교환</button>
           <button type="button" data-ftab="raids" class="py-1.5 rounded-lg border font-bold bg-slate-50 text-slate-600">레이드방</button>
         </div>
         <div id="fp-cfg" class="space-y-1.5">
@@ -359,6 +411,15 @@
           <div id="fStatus" class="text-[11px] text-slate-500">상태: 대기 중</div>
         </div>
         <div id="fp-members" class="hidden space-y-1.5"></div>
+        <div id="fp-trades" class="hidden space-y-2">
+          <div class="grid grid-cols-4 gap-1">
+            <input id="fTrTo" placeholder="상대 닉네임" class="col-span-2 h-8 px-2 rounded-lg border border-slate-300" />
+            <input id="fTrOffer" type="number" placeholder="줄 #" class="h-8 px-1.5 rounded-lg border border-slate-300" />
+            <input id="fTrReq" type="number" placeholder="받을 #" class="h-8 px-1.5 rounded-lg border border-slate-300" />
+          </div>
+          <button type="button" id="fTrAdd" class="w-full py-1.5 rounded-lg bg-blue-600 text-white font-bold">교환 제안 등록</button>
+          <div id="fTrList" class="space-y-1.5"></div>
+        </div>
         <div id="fp-raids" class="hidden space-y-2">
           <div class="flex gap-1.5">
             <input id="fRaidBoss" placeholder="보스명" class="flex-1 h-8 px-2 rounded-lg border border-slate-300" />
@@ -371,12 +432,24 @@
     </div>
   </div>
 
+  <!-- ==================== 커스텀 확인 모달 ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/55 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <h3 id="confirmTitle" class="text-sm font-extrabold text-slate-900">확인</h3>
+      <p id="confirmMsg" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btnConfirmCancel" class="btn-tap px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
+        <button type="button" id="btnConfirmOk" class="btn-tap px-3.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 토스트 -->
   <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity">
     <div id="toastText" class="px-4 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow"></div>
   </div>
 
-  <!-- 메인 앱 로직 (일반 스크립트) -->
+  <!-- 메인 앱 로직 -->
   <script>
   (() => {
     const TOTAL = 1025, PAGE = 48;
@@ -451,6 +524,7 @@
     let qStats = load(Q_KEY, { streak: 0, best: 0, score: 0 });
     let tab = "dex", globalShiny = false, visible = PAGE, detailId = 1, detailShiny = false;
     let raidSub = "boss", raidFilter = "all", cmpFilter = "all", calcSel = [], quizCur = null, quizDone = false, abortPre = false;
+    let confirmCb = null;
 
     const getGen = id => (GENS.find(([,s,e]) => id>=s && id<=e) || [1])[0];
     const imgUrl = (id, sh=false) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${sh?"shiny/":""}${id}.png`;
@@ -460,9 +534,11 @@
     const getProf = (k=state.activeProfile) => (state.profiles[k] = state.profiles[k] || {});
     const getRec = (id, k=state.activeProfile) => {
       const p = getProf(k);
-      return (p[id] = p[id] || { normal:false, shiny:false, shadow:false, lucky:false, favorite:false, cp:0, star:"" });
+      if (!p[id]) p[id] = { normal:false, shiny:false, shadow:false, lucky:false, favorite:false, evolved:false, cp:0, star:"", power:0, instances:[] };
+      if (!Array.isArray(p[id].instances)) p[id].instances = [];
+      return p[id];
     };
-    const isOwned = r => Boolean(r && (r.normal || r.shiny || r.shadow || r.lucky));
+    const isOwned = r => Boolean(r && (r.normal || r.shiny || r.shadow || r.lucky || (r.instances && r.instances.length > 0)));
     const badge = en => {
       const t = TMAP[en]; if (!t) return "";
       return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:${t.bg};color:${t.dark?"#1e293b":"#fff"}">${t.ko}</span>`;
@@ -485,6 +561,12 @@
       $("toast").classList.remove("opacity-0");
       clearTimeout(toastT);
       toastT = setTimeout(() => $("toast").classList.add("opacity-0"), 1600);
+    };
+    const askConfirm = (title, msg, onOk) => {
+      $("confirmTitle").textContent = title;
+      $("confirmMsg").textContent = msg;
+      confirmCb = onOk;
+      $("confirmModal").classList.remove("hidden");
     };
 
     function save(sync=true) {
@@ -547,6 +629,7 @@
     function renderDex() {
       const q = $("searchInput").value.trim().toLowerCase();
       const g = $("genFilter").value, st = $("statusFilter").value, ty = $("typeFilter").value;
+      $("btnClearSearch").classList.toggle("hidden", !q);
       $("btnResetFilters").classList.toggle("hidden", !q && g==="all" && st==="all" && ty==="all");
       $("typeFilterHint").classList.toggle("hidden", ty==="all");
       const p = getProf(), ids = [];
@@ -556,7 +639,7 @@
         const r = p[i];
         if (st==="owned" && !isOwned(r)) continue;
         if (st==="unowned" && isOwned(r)) continue;
-        if (["normal","shiny","shadow","lucky","favorite"].includes(st) && !r?.[st]) continue;
+        if (["normal","shiny","shadow","lucky","favorite","evolved"].includes(st) && !r?.[st]) continue;
         if (ty!=="all" && !getTypes(i).includes(ty)) continue;
         ids.push(i);
       }
@@ -569,7 +652,7 @@
         return `
         <div class="bg-white rounded-xl border ${owned?"border-red-300 shadow-sm":"border-slate-200"} p-2 flex flex-col gap-1 cursor-pointer" data-open="${id}">
           <div class="flex justify-between text-[10px] font-bold">
-            <span class="text-slate-400">#${String(id).padStart(4,"0")}</span>
+            <span class="text-slate-400">#${String(id).padStart(4,"0")}${r.evolved?" · 진화":""}</span>
             <button type="button" data-q="${id}" data-f="favorite">${r.favorite?"⭐":"☆"}</button>
           </div>
           <div class="h-20 bg-[#fff8f0] rounded-lg flex items-center justify-center">
@@ -598,14 +681,54 @@
       await fetchMeta(id);
       if (!$("detailModal").classList.contains("hidden") && detailId===id) renderDetail();
     }
+
+    function renderInstances(r) {
+      const list = r.instances || [];
+      $("instCount").textContent = list.length;
+      const maxCp = list.reduce((m, x) => Math.max(m, Number(x.cp) || 0), 0);
+      $("instMaxCpBadge").classList.toggle("hidden", !maxCp);
+      if (maxCp) $("instMaxCpBadge").textContent = `최고 CP ${maxCp}`;
+      const el = $("instList");
+      if (!list.length) {
+        el.innerHTML = `<div class="text-[11px] text-slate-500">아직 등록된 개별 개체가 없어요. [+ 개체 추가]로 CP와 성급을 기록하세요.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((inst, i) => `
+        <div class="bg-white rounded-lg p-1.5 border border-sky-200 flex flex-wrap items-center gap-1 text-[11px]">
+          <input type="number" data-icp="${i}" value="${inst.cp||""}" placeholder="CP" class="w-14 h-7 px-1 rounded border text-right font-bold" />
+          <select data-istar="${i}" class="h-7 px-1 rounded border font-bold">
+            <option value="" ${inst.star===""?"selected":""}>성급</option>
+            <option value="0" ${inst.star==="0"?"selected":""}>0성</option>
+            <option value="1" ${inst.star==="1"?"selected":""}>1성</option>
+            <option value="2" ${inst.star==="2"?"selected":""}>2성</option>
+            <option value="3" ${inst.star==="3"?"selected":""}>3성</option>
+            <option value="4" ${inst.star==="4"?"selected":""}>4성</option>
+          </select>
+          <label class="flex items-center gap-0.5"><input type="checkbox" data-ish="${i}" ${inst.shiny?"checked":""}/>✨</label>
+          <label class="flex items-center gap-0.5"><input type="checkbox" data-isd="${i}" ${inst.shadow?"checked":""}/>그</label>
+          <input type="text" data-imemo="${i}" value="${inst.memo||""}" placeholder="메모" class="flex-1 min-w-[60px] h-7 px-1.5 rounded border" />
+          <button type="button" data-idel="${i}" class="px-1.5 h-7 rounded bg-rose-50 text-rose-600 font-bold">삭제</button>
+        </div>
+      `).join("");
+      el.querySelectorAll("[data-icp]").forEach(x => x.onchange = () => { r.instances[x.dataset.icp].cp = +x.value||0; save(true); renderInstances(r); });
+      el.querySelectorAll("[data-istar]").forEach(x => x.onchange = () => { r.instances[x.dataset.istar].star = x.value; save(true); });
+      el.querySelectorAll("[data-ish]").forEach(x => x.onchange = () => { r.instances[x.dataset.ish].shiny = x.checked; save(true); });
+      el.querySelectorAll("[data-isd]").forEach(x => x.onchange = () => { r.instances[x.dataset.isd].shadow = x.checked; save(true); });
+      el.querySelectorAll("[data-imemo]").forEach(x => x.onchange = () => { r.instances[x.dataset.imemo].memo = x.value; save(false); });
+      el.querySelectorAll("[data-idel]").forEach(x => x.onclick = () => { r.instances.splice(+x.dataset.idel, 1); save(true); renderInstances(r); renderDex(); });
+    }
+
     function renderDetail() {
       const r = getRec(detailId), types = getTypes(detailId);
       $("detailNum").textContent = "#" + String(detailId).padStart(4,"0");
       $("detailName").textContent = getName(detailId);
       $("detailGen").textContent = getGen(detailId) + "세대";
       $("detailImg").src = imgUrl(detailId, detailShiny);
+      $("detailShinyMark").classList.toggle("hidden", !detailShiny);
+      $("btnDetailViewNormal").className = `btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold ${!detailShiny?"bg-slate-800 text-white border-slate-800":"bg-white text-slate-600"}`;
       $("btnDetailViewShiny").className = `btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold ${detailShiny?"bg-amber-400 text-white border-amber-400":"bg-white text-amber-700 border-amber-200"}`;
       $("btnDetailFavorite").textContent = r.favorite ? "⭐ 즐겨찾기됨" : "☆ 즐겨찾기";
+      $("btnDetailFavorite").className = `btn-tap px-2 py-1 rounded-lg border text-[10px] font-bold ${r.favorite?"bg-yellow-100 text-yellow-800 border-yellow-300":"bg-white text-slate-600"}`;
       $("detailTypes").innerHTML = types.length ? types.map(badge).join("") : `<span class="text-[10px] text-slate-400">불러오는 중...</span>`;
       const cls = (on, c) => `btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold ${on?c:"bg-white text-slate-600 border-slate-200"}`;
       $("btnCatchNormal").className = cls(r.normal, "bg-blue-500 text-white border-blue-500");
@@ -614,12 +737,15 @@
       $("btnCatchLucky").className = cls(r.lucky, "bg-yellow-400 text-slate-900 border-yellow-500");
       $("detailCpInput").value = r.cp || "";
       $("detailStarSelect").value = r.star==="" ? "" : String(r.star);
+      $("detailPowerVal").textContent = r.power || 0;
+      $("btnDetailEvolved").className = `btn-tap py-1.5 rounded-lg border text-xs font-extrabold ${r.evolved?"bg-emerald-500 text-white border-emerald-500":"bg-white text-slate-600 border-slate-200"}`;
+      renderInstances(r);
       if (!types.length) $("detailWeakness").innerHTML = "-";
       else {
         const m = calcMult(types);
         const x4 = TYPES.filter(t => m[t.en]>=4).map(t => badge(t.en)).join(" ") || "-";
         const x2 = TYPES.filter(t => m[t.en]===2).map(t => badge(t.en)).join(" ") || "-";
-        $("detailWeakness").innerHTML = `<div><b>4배:</b> ${x4}</div><div><b>2배:</b> ${x2}</div>`;
+        $("detailWeakness").innerHTML = `<div><b>4배 약점:</b> ${x4}</div><div><b>2배 약점:</b> ${x2}</div>`;
       }
     }
 
@@ -646,21 +772,43 @@
       $("raidContent").querySelectorAll("[data-rb]").forEach(c => c.addEventListener("click", () => {
         const b = RAID_BOSSES.find(x => x.id === +c.dataset.rb);
         const m = calcMult(b.types);
+        $("rdTierBadge").textContent = b.tier==="mega"?"메가 레이드":b.tier==="shadow"?"그림자 레이드":"5성 전설";
         $("rdBossName").textContent = b.name;
         $("rdBossImg").src = imgUrl(b.id);
+        $("rdStatusBadge").textContent = b.status==="active"?"진행 중":"예정";
+        $("rdStatusBadge").className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.status==="active"?"bg-emerald-100 text-emerald-700":"bg-amber-100 text-amber-800"}`;
+        $("rdDateText").textContent = b.date;
         $("rdBossTypes").innerHTML = b.types.map(badge).join("");
         $("rdWeakBadges").innerHTML = TYPES.filter(t => m[t.en]>=2).map(t => badge(t.en)+`<b>${m[t.en]}x</b>`).join(" ");
+        $("rdMyProfileBadge").textContent = state.activeProfile==="tahee"?"태희 도감":"태경 도감";
+        $("btnRdOpenDex").onclick = () => { $("raidDetailModal").classList.add("hidden"); openDetail(b.id); };
+
         const p = getProf(), mine = [];
         Object.entries(p).forEach(([id, r]) => {
           if (!isOwned(r)) return;
           const ts = getTypes(+id), bm = ts.length ? Math.max(...ts.map(t => m[t]||1)) : 1;
-          const sc = (bm*1000 + (Number(r.star)||0)*80 + (Number(r.cp)||0)*0.25) * (r.shadow?1.15:1);
-          mine.push({id:+id, bm, cp:r.cp||0, star:r.star, sh:r.shadow, sc});
+          const maxCp = Math.max(Number(r.cp)||0, ...(r.instances||[]).map(i => Number(i.cp)||0));
+          const sc = (bm*1000 + (Number(r.star)||0)*80 + maxCp*0.25) * (r.shadow?1.15:1);
+          mine.push({id:+id, bm, cp:maxCp, star:r.star, sh:r.shadow, sc});
         });
         mine.sort((a,b) => b.sc - a.sc);
-        $("rdMyTop6").innerHTML = mine.slice(0,6).map((x,i) => `<div class="bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex justify-between text-xs"><span><b>${i+1}. ${getName(x.id)}</b> ${x.sh?"그림자":""}</span><span>CP ${x.cp||"-"} / ${x.bm}x</span></div>`).join("") || `<div class="text-xs text-slate-400">보유 포켓몬이 없습니다.</div>`;
+        $("rdMyTop6").innerHTML = mine.slice(0,6).map((x,i) => `
+          <div class="bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
+            <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${getName(x.id)}</b> ${x.sh?"<span class='text-[10px] text-purple-600 font-bold'>그림자</span>":""}</span>
+            <span class="text-[10px] font-bold">CP ${x.cp||"-"} / ${x.bm}x</span>
+          </div>`).join("") || `<div class="text-xs text-slate-400">보유 포켓몬이 없습니다.</div>`;
+
         const all = COUNTERS.map(x => ({...x, bm: Math.max(...x.types.map(t => m[t]||1))})).sort((a,b) => (b.bm*100+b.p)-(a.bm*100+a.p)).slice(0,6);
-        $("rdAllTop6").innerHTML = all.map((x,i) => `<div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex justify-between text-xs"><span><b>${i+1}. ${x.name}</b></span><span class="font-bold text-rose-600">${x.bm}배</span></div>`).join("");
+        $("rdAllTop6").innerHTML = all.map((x,i) => `
+          <div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
+            <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${x.name}</b></span>
+            <span class="font-bold text-rose-600">${x.bm}배</span>
+          </div>`).join("");
+
+        $("raidDetailModal").querySelectorAll("[data-rd-dex]").forEach(el => el.onclick = () => {
+          $("raidDetailModal").classList.add("hidden");
+          openDetail(+el.dataset.rdDex);
+        });
         $("raidDetailModal").classList.remove("hidden");
       }));
     }
@@ -722,10 +870,13 @@
         const a=isOwned(pT[i]), b=isOwned(pG[i]);
         if (a && !b) t2g.push(i); else if (!a && b) g2t.push(i); else if (!a && !b) bm.push(i);
       }
-      const chips = (arr, c) => arr.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${arr.slice(0,36).map(id=>`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c}">#${id} ${getName(id)}</span>`).join("")}</div>` : `<div class="text-xs text-slate-400 mt-1">없음</div>`;
-      if (cmpFilter==="t2g") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">태희→태경 (${t2g.length})</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>`;
-      else if (cmpFilter==="g2t") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">태경→태희 (${g2t.length})</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
+      const chips = (arr, c) => arr.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${arr.slice(0,36).map(id=>`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c}">#${id} ${getName(id)}</span>`).join("")}${arr.length>36?`<span class="text-[10px] text-slate-400">외 ${arr.length-36}마리</span>`:""}</div>` : `<div class="text-xs text-slate-400 mt-1">없음</div>`;
+      if (cmpFilter==="t2g") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">태희→태경 가능 (${t2g.length})</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>`;
+      else if (cmpFilter==="g2t") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">태경→태희 가능 (${g2t.length})</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
       else if (cmpFilter==="bothMissing") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border"><b class="text-xs">함께 미보유 (${bm.length})</b>${chips(bm,"bg-slate-100 text-slate-700")}</div>`;
+      else if (cmpFilter==="recommended") $("compareContent").innerHTML = `
+        <div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">교환 추천: 태희→태경 (${t2g.length})</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>
+        <div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">교환 추천: 태경→태희 (${g2t.length})</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
       else $("compareContent").innerHTML = `
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-white rounded-xl p-2.5 border border-pink-200"><div class="text-[10px] text-slate-500">태희→태경</div><div class="text-base font-extrabold text-pink-600">${t2g.length}</div></div>
@@ -745,8 +896,11 @@
     $("btnProfileTaegyeong").onclick = () => { state.activeProfile="taegyeong"; save(false); renderDex(); if(tab==="compare") renderCompare(); };
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
     $("searchInput").oninput = () => { visible=PAGE; renderDex(); };
+    $("btnClearSearch").onclick = () => { $("searchInput").value=""; visible=PAGE; renderDex(); };
     ["genFilter","statusFilter","typeFilter"].forEach(id => $(id).onchange = () => { visible=PAGE; renderDex(); });
-    $("btnResetFilters").onclick = () => { $("searchInput").value=""; $("genFilter").value="all"; $("statusFilter").value="all"; $("typeFilter").value="all"; visible=PAGE; renderDex(); };
+    const resetAllFilters = () => { $("searchInput").value=""; $("genFilter").value="all"; $("statusFilter").value="all"; $("typeFilter").value="all"; visible=PAGE; renderDex(); };
+    $("btnResetFilters").onclick = resetAllFilters;
+    $("btnEmptyReset").onclick = resetAllFilters;
     $("btnLoadMore").onclick = () => { visible += PAGE; renderDex(); };
     $("btnRaidSubBoss").onclick = () => { raidSub="boss"; renderRaid(); };
     $("btnRaidSubWeekly").onclick = () => { raidSub="weekly"; renderRaid(); };
@@ -755,7 +909,8 @@
     $("btnQuizCry").onclick = () => { if (quizCur) new Audio(cryUrl(quizCur)).play().catch(()=>{}); };
     $("btnQuizNext").onclick = nextQuiz;
     document.querySelectorAll("[data-compare-filter]").forEach(b => b.onclick = () => { cmpFilter=b.dataset.compareFilter; renderCompare(); });
-    $("btnDetailViewShiny").onclick = () => { detailShiny=!detailShiny; renderDetail(); };
+    $("btnDetailViewNormal").onclick = () => { detailShiny=false; renderDetail(); };
+    $("btnDetailViewShiny").onclick = () => { detailShiny=true; renderDetail(); };
     $("btnDetailFavorite").onclick = () => { const r=getRec(detailId); r.favorite=!r.favorite; save(true); renderDetail(); renderDex(); };
     $("btnDetailCry").onclick = () => new Audio(cryUrl(detailId)).play().catch(()=>{});
     [["btnCatchNormal","normal"],["btnCatchShiny","shiny"],["btnCatchShadow","shadow"],["btnCatchLucky","lucky"]].forEach(([bid,f]) => {
@@ -763,6 +918,10 @@
     });
     $("detailCpInput").onchange = () => { getRec(detailId).cp = +$("detailCpInput").value || 0; save(true); };
     $("detailStarSelect").onchange = () => { getRec(detailId).star = $("detailStarSelect").value; save(true); };
+    $("btnDetailPowerDown").onclick = () => { const r=getRec(detailId); r.power=Math.max(0,(r.power||0)-1); save(false); renderDetail(); };
+    $("btnDetailPowerUp").onclick = () => { const r=getRec(detailId); r.power=Math.min(50,(r.power||0)+1); save(false); renderDetail(); };
+    $("btnDetailEvolved").onclick = () => { const r=getRec(detailId); r.evolved=!r.evolved; save(false); renderDetail(); renderDex(); };
+    $("btnAddInst").onclick = () => { const r=getRec(detailId); r.instances.push({cp:0,star:"",shiny:false,shadow:false,memo:""}); save(true); renderInstances(r); renderDex(); };
     $("btnDetailPrev").onclick = () => openDetail(detailId>1?detailId-1:TOTAL);
     $("btnDetailNext").onclick = () => openDetail(detailId<TOTAL?detailId+1:1);
 
@@ -783,21 +942,24 @@
       abortPre = false;
       $("btnPreloadStart").classList.add("hidden");
       $("btnPreloadStop").classList.remove("hidden");
-      $("preloadStatus").classList.remove("hidden");
+      $("preloadWrap").classList.remove("hidden");
       for (let i=1;i<=TOTAL;i++) {
         if (abortPre) break;
         await fetchMeta(i);
-        if (i%10===0 || i===TOTAL) $("preloadStatus").textContent = `${i} / ${TOTAL}`;
+        if (i%10===0 || i===TOTAL) {
+          $("preloadBar").style.width = `${(i/TOTAL)*100}%`;
+          $("preloadStatus").textContent = `${i} / ${TOTAL}`;
+        }
       }
       $("btnPreloadStart").classList.remove("hidden");
       $("btnPreloadStop").classList.add("hidden");
-      renderDex(); toast(abortPre?"중지됨":"한글 이름 완료!");
+      renderDex(); toast(abortPre?"불러오기를 중지했습니다.":"한글 이름 완료!");
     };
     $("btnPreloadStop").onclick = () => { abortPre = true; };
     const dl = (txt, fn, mime) => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:mime})); a.download=fn; a.click(); };
     $("btnExportCsv").onclick = () => {
-      const p=getProf(), rows=["번호,이름,일반,이로치,그림자,반짝이,CP,성급"];
-      for (let i=1;i<=TOTAL;i++) { const r=p[i]||{}; rows.push(`${i},"${getName(i)}",${r.normal?1:0},${r.shiny?1:0},${r.shadow?1:0},${r.lucky?1:0},${r.cp||0},${r.star||""}`); }
+      const p=getProf(), rows=["번호,이름,일반,이로치,그림자,반짝이,CP,성급,강화,진화,즐겨찾기"];
+      for (let i=1;i<=TOTAL;i++) { const r=p[i]||{}; rows.push(`${i},"${getName(i)}",${r.normal?1:0},${r.shiny?1:0},${r.shadow?1:0},${r.lucky?1:0},${r.cp||0},${r.star||""},${r.power||0},${r.evolved?1:0},${r.favorite?1:0}`); }
       dl("\uFEFF"+rows.join("\n"), `pokebox_${state.activeProfile}.csv`, "text/csv;charset=utf-8");
     };
     $("btnExportJson").onclick = () => dl(JSON.stringify(state,null,2), "tt_pokebox_backup.json", "application/json");
@@ -808,7 +970,15 @@
       rd.readAsText(f); e.target.value="";
     };
     $("btnResetProfile").onclick = () => {
-      if (confirm("현재 프로필 기록을 모두 삭제할까요?")) { state.profiles[state.activeProfile]={}; save(true); renderDex(); toast("초기화 완료"); }
+      askConfirm("프로필 초기화", "현재 프로필의 모든 도감 기록을 삭제하시겠습니까?", () => {
+        state.profiles[state.activeProfile]={}; save(true); renderDex(); toast("초기화 완료");
+      });
+    };
+    $("btnConfirmCancel").onclick = () => $("confirmModal").classList.add("hidden");
+    $("btnConfirmOk").onclick = () => {
+      $("confirmModal").classList.add("hidden");
+      if (confirmCb) confirmCb();
+      confirmCb = null;
     };
     document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.add("hidden"));
     document.querySelectorAll("[data-backdrop='true']").forEach(m => m.onclick = e => { if (e.target===m) m.classList.add("hidden"); });
@@ -816,7 +986,7 @@
     // 가족 모달 탭 전환
     document.querySelectorAll("[data-ftab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-ftab]").forEach(x => x.className = `py-1.5 rounded-lg border font-bold ${x===b?"bg-blue-600 text-white border-blue-600":"bg-slate-50 text-slate-600"}`);
-      ["cfg","members","raids"].forEach(k => $("fp-"+k).classList.toggle("hidden", k!==b.dataset.ftab));
+      ["cfg","members","trades","raids"].forEach(k => $("fp-"+k).classList.toggle("hidden", k!==b.dataset.ftab));
     });
 
     updateHeader();
@@ -856,11 +1026,41 @@
     const sub = code => {
       unsubs.forEach(u => u()); unsubs = [];
       if (!user || !code || code.length < 6) return;
+
+      // 구성원
       unsubs.push(onSnapshot(collection(db, "families", code, "members"), snap => {
         const rows = snap.docs.map(d => d.data()).map(m => `<tr><td><b>${m.nickname||"익명"}</b></td><td>${(m.caught||[]).length}종</td><td>${(m.shiny||[]).length}종</td></tr>`).join("");
         $("fp-members").innerHTML = rows ? `<table class="w-full border-collapse compact-table"><thead><tr class="bg-slate-100"><th>닉네임</th><th>보유</th><th>이로치</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="text-slate-400">아직 구성원이 없습니다.</div>`;
       }, e => setSt("구성원 오류: "+e.message)));
 
+      // 교환 제안
+      unsubs.push(onSnapshot(collection(db, "families", code, "trades"), snap => {
+        $("fTrList").innerHTML = snap.docs.map(d => {
+          const t = d.data();
+          const stLabel = t.status==="accepted"?"수락됨":t.status==="done"?"완료":"대기중";
+          const stCls = t.status==="accepted"?"bg-emerald-100 text-emerald-700":t.status==="done"?"bg-slate-200 text-slate-600":"bg-amber-100 text-amber-800";
+          return `<div class="border rounded-lg p-2 bg-slate-50 space-y-1">
+            <div class="flex justify-between items-center">
+              <span><b>${t.fromName}</b> → <b>${t.toName}</b></span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${stCls}">${stLabel}</span>
+            </div>
+            <div class="text-[11px] text-slate-600">줄 #${t.offerId} / 받을 #${t.requestId}</div>
+            <div class="flex gap-1">
+              ${t.status==="pending"?`<button data-tr="${d.id}" data-act="accept" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">수락</button>`:""}
+              ${t.status!=="done"?`<button data-tr="${d.id}" data-act="done" class="px-2 py-0.5 rounded bg-slate-600 text-white font-bold">완료</button>`:""}
+              <button data-tr="${d.id}" data-act="del" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">삭제</button>
+            </div>
+          </div>`;
+        }).join("") || `<div class="text-slate-400">등록된 교환 제안이 없습니다.</div>`;
+        $("fTrList").querySelectorAll("[data-tr]").forEach(b => b.onclick = async () => {
+          const ref = doc(db, "families", code, "trades", b.dataset.tr);
+          if (b.dataset.act==="accept") await updateDoc(ref, { status: "accepted" });
+          if (b.dataset.act==="done") await updateDoc(ref, { status: "done" });
+          if (b.dataset.act==="del") await deleteDoc(ref);
+        });
+      }, e => setSt("교환 오류: "+e.message)));
+
+      // 레이드방
       unsubs.push(onSnapshot(collection(db, "families", code, "raids"), snap => {
         $("fRaidList").innerHTML = snap.docs.map(d => {
           const r = d.data(), ms = r.members || {}, joined = user && ms[user.uid];
@@ -880,6 +1080,7 @@
           if (b.dataset.act==="del") await deleteDoc(ref);
         });
       }, e => setSt("레이드 오류: "+e.message)));
+
       setSt(`연결됨 (${code})`);
     };
 
@@ -896,6 +1097,16 @@
       cfg = { ...cfg, familyCode: code, nickname: $("fNick").value.trim()||"익명" };
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       try { sub(code); await push(); setSt(`저장 및 연결 완료 (${code})`); } catch (e) { setSt("오류: "+e.message); }
+    };
+
+    $("fTrAdd").onclick = async () => {
+      if (!user || !cfg.familyCode) return alert("먼저 설정 탭에서 가족 코드를 저장해 주세요.");
+      const toName = $("fTrTo").value.trim(), offerId = +$("fTrOffer").value, requestId = +$("fTrReq").value;
+      if (!toName || !offerId || !requestId) return alert("상대 닉네임, 줄 번호, 받을 번호를 모두 입력하세요.");
+      await addDoc(collection(db, "families", cfg.familyCode, "trades"), {
+        fromUid: user.uid, fromName: cfg.nickname||"익명", toName, offerId, requestId, status: "pending", createdAt: serverTimestamp()
+      });
+      $("fTrOffer").value=""; $("fTrReq").value="";
     };
 
     $("fRaidAdd").onclick = async () => {
