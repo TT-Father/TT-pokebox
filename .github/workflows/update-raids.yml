@@ -1,0 +1,35 @@
+name: Update Pokemon GO Raids Daily
+
+on:
+  schedule:
+    # UTC 21:00 = KST(한국 시간) 매일 오전 06:00
+    - cron: '0 21 * * *'
+  workflow_dispatch: # GitHub Actions 탭에서 수동으로 바로 실행 테스트 가능
+
+permissions:
+  contents: write
+
+jobs:
+  update-raids:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Fetch latest raid data
+        run: |
+          mkdir -p data
+          curl -fsSL "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/raids.min.json" -o data/raids.json
+          curl -fsSL "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json" -o data/events.json
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git add data/raids.json data/events.json
+            git commit -m "chore: update raids & events ($(date +'%Y-%m-%d'))"
+            git push
+          else
+            echo "No changes"
+          fi
