@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="포켓몬도감" />
   <link rel="manifest" href="./manifest.json" />
-  <title>태희·태경 포켓몬고 도감</title>
+  <title>가족 포켓몬고 도감</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -44,7 +44,7 @@
             <div class="w-full h-0.5 bg-slate-800 absolute z-10"></div>
             <div class="w-2 h-2 rounded-full bg-white border-2 border-slate-800 z-20"></div>
           </div>
-          <h1 class="text-sm font-extrabold text-slate-900 truncate">태희·태경 포켓몬고 도감</h1>
+          <h1 class="text-sm font-extrabold text-slate-900 truncate">가족 포켓몬고 도감</h1>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="btnGlobalShiny" class="btn-tap h-7 px-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-bold">✨ 이로치</button>
@@ -53,9 +53,11 @@
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-        <div class="grid grid-cols-2 gap-1.5 sm:w-56 shrink-0">
-          <button type="button" id="btnProfileTahee" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">🌸 태희 도감</button>
-          <button type="button" id="btnProfileTaegyeong" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">⚡ 태경 도감</button>
+        <div id="profileBar" class="grid grid-cols-4 gap-1 sm:w-80 shrink-0">
+          <button type="button" data-profile="dad" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">아빠 도감</button>
+          <button type="button" data-profile="mom" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">엄마 도감</button>
+          <button type="button" data-profile="taegyeong" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">태경 도감</button>
+          <button type="button" data-profile="tahee" class="btn-tap py-1 rounded-lg border-2 text-xs font-extrabold">태희 도감</button>
         </div>
         <div class="flex items-center gap-2 bg-white rounded-lg px-2.5 py-1 border border-red-100 flex-1 max-w-md">
           <div class="flex-1 min-w-0">
@@ -199,12 +201,29 @@
 
     <!-- 5. 비교 탭 -->
     <section id="viewCompare" class="hidden space-y-2.5">
-      <div class="bg-white rounded-xl border border-pink-200 p-2 flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-compare-filter="all" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">전체 비교</button>
-        <button type="button" data-compare-filter="recommended" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">교환 추천</button>
-        <button type="button" data-compare-filter="t2g" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태희→태경 가능</button>
-        <button type="button" data-compare-filter="g2t" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">태경→태희 가능</button>
-        <button type="button" data-compare-filter="bothMissing" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">함께 미보유</button>
+      <div class="bg-white rounded-xl border border-pink-200 p-2 space-y-1.5">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-compare-filter="all" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">전체 비교</button>
+          <button type="button" data-compare-filter="recommended" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">교환 추천</button>
+          <button type="button" data-compare-filter="pair" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">선택 조합 교환</button>
+          <button type="button" data-compare-filter="bothMissing" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">함께 미보유</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="font-bold text-slate-600">비교 대상:</span>
+          <select id="cmpFrom" class="h-7 px-2 rounded-lg border border-slate-200 bg-slate-50 font-bold">
+            <option value="dad">아빠</option>
+            <option value="mom">엄마</option>
+            <option value="taegyeong">태경</option>
+            <option value="tahee">태희</option>
+          </select>
+          <span class="font-bold text-slate-400">→</span>
+          <select id="cmpTo" class="h-7 px-2 rounded-lg border border-slate-200 bg-slate-50 font-bold">
+            <option value="dad">아빠</option>
+            <option value="mom" selected>엄마</option>
+            <option value="taegyeong">태경</option>
+            <option value="tahee">태희</option>
+          </select>
+        </div>
       </div>
       <div id="compareContent" class="space-y-2"></div>
     </section>
@@ -304,29 +323,60 @@
     </div>
   </div>
 
-  <!-- ==================== 레이드 TOP 6 모달 ==================== -->
+  <!-- ==================== 레이드 상세 & TOP 6 모달 ==================== -->
   <div id="raidDetailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-3.5 py-2.5 border-b flex items-center justify-between bg-orange-50">
         <div class="flex items-center gap-1.5 min-w-0">
           <span id="rdTierBadge" class="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold shrink-0">5성 전설</span>
           <h2 id="rdBossName" class="text-sm font-extrabold truncate">레이드 보스</h2>
+          <span id="rdBossNum" class="text-[11px] font-bold text-slate-500 shrink-0">#000</span>
         </div>
         <button type="button" data-close="raidDetailModal" class="w-7 h-7 rounded-full bg-white text-xs font-bold">✕</button>
       </div>
       <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
-        <div class="flex gap-3 items-center bg-[#fff8f0] rounded-xl p-2.5 border border-orange-100">
-          <img id="rdBossImg" src="" alt="" class="w-16 h-16 object-contain shrink-0" />
-          <div class="flex-1 min-w-0 space-y-1">
-            <div class="flex items-center gap-1.5">
+        <div class="flex flex-col sm:flex-row gap-3 items-center bg-[#fff8f0] rounded-xl p-3 border border-orange-100">
+          <img id="rdBossImg" src="" alt="" class="w-20 h-20 object-contain shrink-0" />
+          <div class="flex-1 min-w-0 w-full space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span id="rdStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"></span>
               <span id="rdDateText" class="text-[11px] font-bold text-slate-500"></span>
+              <span id="rdShinyInfo" class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold"></span>
             </div>
             <div id="rdBossTypes" class="flex flex-wrap gap-1"></div>
-            <div id="rdWeakBadges" class="flex flex-wrap gap-1 text-[10px]"></div>
-            <button type="button" id="btnRdOpenDex" class="btn-tap px-2.5 py-1 rounded-lg bg-white border border-red-200 text-[#ef5350] text-[10px] font-extrabold">📖 도감에서 열기</button>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button type="button" id="btnRdOpenDex" class="btn-tap px-2.5 py-1 rounded-lg bg-white border border-red-200 text-[#ef5350] text-[10px] font-extrabold">📖 도감에서 열기</button>
+              <button type="button" id="btnRdCalcType" class="btn-tap px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-extrabold">⚔️ 상성 계산기에 넣기</button>
+            </div>
           </div>
         </div>
+
+        <!-- 포획 CP / 공략 정보 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+            <div class="text-[10px] font-bold text-slate-500">포획 CP (Lv.20)</div>
+            <div id="rdCpNormal" class="text-xs font-extrabold text-slate-900 mt-0.5">-</div>
+            <div id="rdCp100" class="text-[10px] font-bold text-rose-600 mt-0.5">100% IV: -</div>
+          </div>
+          <div class="bg-sky-50 rounded-xl p-2.5 border border-sky-200">
+            <div class="text-[10px] font-bold text-sky-700">날씨 부스트 (Lv.25)</div>
+            <div id="rdCpBoost" class="text-xs font-extrabold text-sky-950 mt-0.5">-</div>
+            <div id="rdBoostWeather" class="text-[10px] font-bold text-sky-700 mt-0.5">날씨: -</div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-200">
+            <div class="text-[10px] font-bold text-emerald-700">공략 가이드</div>
+            <div id="rdMinPlayers" class="text-xs font-extrabold text-emerald-950 mt-0.5">-</div>
+            <div id="rdNoteText" class="text-[10px] font-bold text-emerald-800 mt-0.5 truncate">-</div>
+          </div>
+        </div>
+
+        <!-- 상성 요약(약점/내성) -->
+        <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-xs space-y-1.5">
+          <div class="font-extrabold text-slate-800">⚔️ 방어 약점 &amp; 내성 요약</div>
+          <div id="rdWeakBadges" class="flex flex-wrap items-center gap-1 text-[10px]"></div>
+          <div id="rdResistBadges" class="flex flex-wrap items-center gap-1 text-[10px]"></div>
+        </div>
+
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold text-sky-900">🛡️ 내 보유 포켓몬 최고 조합 (TOP 6)</h3>
@@ -406,7 +456,7 @@
         </div>
         <div id="fp-cfg" class="space-y-1.5">
           <input id="fCode" placeholder="가족 코드 (6자 이상, 예: KANG27)" class="w-full h-8 px-2.5 rounded-lg border border-slate-300" />
-          <input id="fNick" placeholder="닉네임 (예: 아빠, 엄마, 태희, 태경)" class="w-full h-8 px-2.5 rounded-lg border border-slate-300" />
+          <input id="fNick" placeholder="닉네임 (예: 아빠, 엄마, 태경, 태희)" class="w-full h-8 px-2.5 rounded-lg border border-slate-300" />
           <button type="button" id="fSaveBtn" class="w-full py-2 rounded-lg bg-blue-600 text-white font-extrabold">저장 및 실시간 연결</button>
           <div id="fStatus" class="text-[11px] text-slate-500">상태: 대기 중</div>
         </div>
@@ -454,6 +504,19 @@
   (() => {
     const TOTAL = 1025, PAGE = 48;
     const S_KEY = "tt_pokebox_v3", M_KEY = "tt_pokebox_meta_v3", Q_KEY = "tt_pokebox_quiz_v3";
+    const PROFILE_ORDER = ["dad", "mom", "taegyeong", "tahee"];
+    const PROFILE_LABELS = { dad: "아빠", mom: "엄마", taegyeong: "태경", tahee: "태희" };
+    const PROFILE_STYLES = {
+      dad: "bg-sky-50 border-sky-400 text-sky-900",
+      mom: "bg-rose-50 border-rose-400 text-rose-900",
+      taegyeong: "bg-amber-50 border-amber-400 text-amber-900",
+      tahee: "bg-pink-50 border-pink-400 text-pink-900"
+    };
+    const WEATHER_BY_TYPE = {
+      normal:"보통", fire:"맑음", water:"비", electric:"비", grass:"맑음", ice:"눈",
+      fighting:"흐림", poison:"흐림", ground:"맑음", flying:"강풍", psychic:"강풍", bug:"비",
+      rock:"보통", ghost:"안개", dragon:"강풍", dark:"안개", steel:"눈", fairy:"흐림"
+    };
     const GENS = [[1,1,151],[2,152,251],[3,252,386],[4,387,493],[5,494,649],[6,650,721],[7,722,809],[8,810,905],[9,906,1025]];
     const TYPES = [
       {en:"normal",ko:"노말",bg:"#a8a77a"},{en:"fire",ko:"불꽃",bg:"#ee8130"},{en:"water",ko:"물",bg:"#6390f0"},
@@ -495,6 +558,13 @@
       534:["fighting"],609:["ghost","fire"],639:["rock","fighting"],643:["dragon","fire"],644:["dragon","electric"],
       646:["dragon","ice"],658:["water","dark"],791:["psychic","steel"],792:["psychic","ghost"],888:["fairy","steel"]
     };
+    const RAID_CP_GUIDE = {
+      150: { cp: "1,829 ~ 2,387", cp100: "2,387", boost: "2,287 ~ 2,984", boost100: "2,984", min: "3~5명", shiny: "이로치 해금", note: "그림자는 정화 전/후 CP가 다를 수 있음" },
+      248: { cp: "1,656 ~ 2,191", cp100: "2,191", boost: "2,070 ~ 2,739", boost100: "2,739", min: "2~4명", shiny: "이로치 해금", note: "격투·풀·물·땅 4배/2배 카운터 추천" },
+      384: { cp: "1,792 ~ 2,352", cp100: "2,352", boost: "2,240 ~ 2,940", boost100: "2,940", min: "2~4명", shiny: "이로치 해금", note: "얼음 4배 약점, 얼음 타입 파티 필수" },
+      448: { cp: "1,355 ~ 1,808", cp100: "1,808", boost: "1,694 ~ 2,261", boost100: "2,261", min: "2~3명", shiny: "이로치 해금", note: "불꽃·땅·격투 카운터로 빠른 공략 가능" },
+      646: { cp: "1,568 ~ 2,070", cp100: "2,070", boost: "1,960 ~ 2,588", boost100: "2,588", min: "3~5명", shiny: "이로치 해금", note: "격투·강철·바위·드래곤 공략 추천" }
+    };
     const RAID_BOSSES = [
       {id:384,name:"레쿠쟈",tier:"legendary",status:"active",date:"진행 중",types:["dragon","flying"]},
       {id:646,name:"큐레무",tier:"legendary",status:"upcoming",date:"1월 예정",types:["dragon","ice"]},
@@ -518,8 +588,10 @@
 
     const $ = id => document.getElementById(id);
     const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch { return def; } };
-    let state = load(S_KEY, { activeProfile: "tahee", profiles: { tahee: {}, taegyeong: {} } });
-    if (!state.profiles) state = { activeProfile: "tahee", profiles: { tahee: {}, taegyeong: {} } };
+    let state = load(S_KEY, { activeProfile: "dad", profiles: { dad: {}, mom: {}, taegyeong: {}, tahee: {} } });
+    if (!state.profiles) state = { activeProfile: "dad", profiles: { dad: {}, mom: {}, taegyeong: {}, tahee: {} } };
+    PROFILE_ORDER.forEach(k => { if (!state.profiles[k]) state.profiles[k] = {}; });
+    if (!PROFILE_ORDER.includes(state.activeProfile)) state.activeProfile = "dad";
     let meta = load(M_KEY, {});
     let qStats = load(Q_KEY, { streak: 0, best: 0, score: 0 });
     let tab = "dex", globalShiny = false, visible = PAGE, detailId = 1, detailShiny = false;
@@ -575,7 +647,7 @@
       if (sync && window.TTFamilySync) {
         const p = getProf(), caught = [], shiny = [];
         Object.entries(p).forEach(([id, r]) => { if (isOwned(r)) caught.push(+id); if (r.shiny) shiny.push(+id); });
-        window.TTFamilySync.scheduleMemberSync({ nickname: state.activeProfile==="tahee"?"태희":"태경", caught, shiny });
+        window.TTFamilySync.scheduleMemberSync({ nickname: PROFILE_LABELS[state.activeProfile], caught, shiny });
       }
     }
 
@@ -678,9 +750,11 @@
     }
 
     function updateHeader() {
-      const isT = state.activeProfile === "tahee";
-      $("btnProfileTahee").className = `btn-tap py-1 rounded-lg border-2 text-xs font-extrabold ${isT?"bg-pink-50 border-pink-400 text-pink-800":"bg-white border-slate-200 text-slate-400"}`;
-      $("btnProfileTaegyeong").className = `btn-tap py-1 rounded-lg border-2 text-xs font-extrabold ${!isT?"bg-amber-50 border-amber-400 text-amber-800":"bg-white border-slate-200 text-slate-400"}`;
+      document.querySelectorAll("[data-profile]").forEach(b => {
+        const k = b.dataset.profile;
+        const active = state.activeProfile === k;
+        b.className = `btn-tap py-1 rounded-lg border-2 text-xs font-extrabold ${active ? PROFILE_STYLES[k] : "bg-white border-slate-200 text-slate-400"}`;
+      });
       $("btnGlobalShiny").className = `btn-tap h-7 px-2 rounded-lg border text-[11px] font-bold ${globalShiny?"bg-amber-400 text-white border-amber-500":"bg-amber-50 text-amber-800 border-amber-300"}`;
       let o=0,n=0,s=0,sh=0;
       Object.values(getProf()).forEach(r => { if (isOwned(r)) o++; if (r.normal) n++; if (r.shiny) s++; if (r.shadow) sh++; });
@@ -829,6 +903,80 @@
       }
     }
 
+    function openRaidDetail(b) {
+      const types = b.types?.length ? b.types : getTypes(b.id);
+      const m = calcMult(types);
+      const guide = RAID_CP_GUIDE[b.id] || {
+        cp: "정보 준비 중",
+        cp100: "-",
+        boost: "정보 준비 중",
+        boost100: "-",
+        min: b.tier === "mega" ? "2~5명" : "3~6명",
+        shiny: "도감 확인",
+        note: "약점 타입 카운터 6마리로 편성"
+      };
+      const weathers = [...new Set(TYPES.filter(t => (m[t.en]||1) >= 2).map(t => WEATHER_BY_TYPE[t.en]).filter(Boolean))];
+
+      $("rdTierBadge").textContent = b.tier==="mega"?"메가 레이드":b.tier==="shadow"?"그림자 레이드":"5성 전설";
+      $("rdBossName").textContent = b.name;
+      $("rdBossNum").textContent = `#${String(b.id).padStart(4,"0")}`;
+      $("rdBossImg").src = imgUrl(b.id);
+      $("rdStatusBadge").textContent = b.status==="active"?"진행 중":"예정";
+      $("rdStatusBadge").className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.status==="active"?"bg-emerald-100 text-emerald-700":"bg-amber-100 text-amber-800"}`;
+      $("rdDateText").textContent = b.date;
+      $("rdShinyInfo").textContent = guide.shiny;
+      $("rdBossTypes").innerHTML = types.length ? types.map(badge).join("") : `<span class="text-[10px] text-slate-400">타입 정보 없음</span>`;
+
+      $("rdCpNormal").textContent = guide.cp;
+      $("rdCp100").textContent = `100% IV: ${guide.cp100}`;
+      $("rdCpBoost").textContent = guide.boost;
+      $("rdBoostWeather").textContent = `추천 날씨: ${weathers.join(", ") || "-"}`;
+      $("rdMinPlayers").textContent = `권장 ${guide.min}`;
+      $("rdNoteText").textContent = guide.note;
+
+      const x4 = TYPES.filter(t => (m[t.en]||1)>=4).map(t => badge(t.en)+`<b class="ml-0.5 text-rose-700">4x</b>`);
+      const x2 = TYPES.filter(t => (m[t.en]||1)===2).map(t => badge(t.en)+`<b class="ml-0.5 text-orange-700">2x</b>`);
+      const resList = TYPES.filter(t => (m[t.en]||1)<1).map(t => badge(t.en)+`<b class="ml-0.5 text-slate-600">${m[t.en]}x</b>`);
+      $("rdWeakBadges").innerHTML = `<span class="font-bold text-rose-700 mr-1">약점:</span>` + ([...x4, ...x2].join(" ") || `<span class="text-slate-400">없음</span>`);
+      $("rdResistBadges").innerHTML = `<span class="font-bold text-slate-600 mr-1">내성:</span>` + (resList.join(" ") || `<span class="text-slate-400">없음</span>`);
+
+      $("rdMyProfileBadge").textContent = `${PROFILE_LABELS[state.activeProfile]} 도감`;
+      $("btnRdOpenDex").onclick = () => { $("raidDetailModal").classList.add("hidden"); openDetail(b.id); };
+      $("btnRdCalcType").onclick = () => {
+        calcSel = types.slice(0, 2);
+        $("raidDetailModal").classList.add("hidden");
+        switchTab("type");
+      };
+
+      const p = getProf(), mine = [];
+      Object.entries(p).forEach(([id, r]) => {
+        if (!isOwned(r)) return;
+        const ts = getTypes(+id), bm = ts.length ? Math.max(...ts.map(t => m[t]||1)) : 1;
+        const maxCp = Math.max(Number(r.cp)||0, ...(r.instances||[]).map(i => Number(i.cp)||0));
+        const sc = (bm*1000 + (Number(r.star)||0)*80 + maxCp*0.25) * (r.shadow?1.15:1);
+        mine.push({id:+id, bm, cp:maxCp, star:r.star, sh:r.shadow, sc});
+      });
+      mine.sort((a,b) => b.sc - a.sc);
+      $("rdMyTop6").innerHTML = mine.slice(0,6).map((x,i) => `
+        <div class="bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
+          <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${getName(x.id)}</b> ${x.sh?"<span class='text-[10px] text-purple-600 font-bold'>그림자</span>":""}</span>
+          <span class="text-[10px] font-bold">CP ${x.cp||"-"} / ${x.bm}x</span>
+        </div>`).join("") || `<div class="text-xs text-slate-400">보유 포켓몬이 없습니다.</div>`;
+
+      const all = COUNTERS.map(x => ({...x, bm: Math.max(...x.types.map(t => m[t]||1))})).sort((a,b) => (b.bm*100+b.p)-(a.bm*100+a.p)).slice(0,6);
+      $("rdAllTop6").innerHTML = all.map((x,i) => `
+        <div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
+          <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${x.name}</b></span>
+          <span class="font-bold text-rose-600">${x.bm}배</span>
+        </div>`).join("");
+
+      $("raidDetailModal").querySelectorAll("[data-rd-dex]").forEach(el => el.onclick = () => {
+        $("raidDetailModal").classList.add("hidden");
+        openDetail(+el.dataset.rdDex);
+      });
+      $("raidDetailModal").classList.remove("hidden");
+    }
+
     function renderRaid() {
       $("btnRaidSubBoss").className = `btn-tap py-1.5 rounded-lg border text-xs font-extrabold ${raidSub==="boss"?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`;
       $("btnRaidSubWeekly").className = `btn-tap py-1.5 rounded-lg border text-xs font-extrabold ${raidSub==="weekly"?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`;
@@ -839,57 +987,22 @@
         return;
       }
       const list = RAID_BOSSES.filter(b => raidFilter==="all" || b.status===raidFilter || b.tier===raidFilter);
-      $("raidContent").innerHTML = list.map(b => `
+      $("raidContent").innerHTML = list.map(b => {
+        const g = RAID_CP_GUIDE[b.id];
+        return `
         <div class="bg-white rounded-xl border border-orange-200 p-2.5 flex items-center gap-3 cursor-pointer" data-rb="${b.id}">
           <img src="${imgUrl(b.id)}" class="w-14 h-14 object-contain" alt=""/>
           <div class="flex-1 min-w-0">
             <div class="text-[10px] font-bold text-orange-600">${b.tier==="mega"?"메가":b.tier==="shadow"?"그림자":"5성 전설"} · ${b.date}</div>
             <div class="text-sm font-extrabold">${b.name}</div>
-            <div class="flex gap-1 mt-0.5">${b.types.map(badge).join("")}</div>
+            <div class="flex flex-wrap items-center gap-1 mt-0.5">${b.types.map(badge).join("")}${g?`<span class="text-[10px] text-slate-500 font-bold">100% ${g.cp100}</span>`:""}</div>
           </div>
-          <span class="text-xs font-bold text-orange-600">TOP 6 ▶</span>
-        </div>`).join("");
+          <span class="text-xs font-bold text-orange-600">상세 ▶</span>
+        </div>`;
+      }).join("");
       $("raidContent").querySelectorAll("[data-rb]").forEach(c => c.addEventListener("click", () => {
         const b = RAID_BOSSES.find(x => x.id === +c.dataset.rb);
-        const m = calcMult(b.types);
-        $("rdTierBadge").textContent = b.tier==="mega"?"메가 레이드":b.tier==="shadow"?"그림자 레이드":"5성 전설";
-        $("rdBossName").textContent = b.name;
-        $("rdBossImg").src = imgUrl(b.id);
-        $("rdStatusBadge").textContent = b.status==="active"?"진행 중":"예정";
-        $("rdStatusBadge").className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.status==="active"?"bg-emerald-100 text-emerald-700":"bg-amber-100 text-amber-800"}`;
-        $("rdDateText").textContent = b.date;
-        $("rdBossTypes").innerHTML = b.types.map(badge).join("");
-        $("rdWeakBadges").innerHTML = TYPES.filter(t => m[t.en]>=2).map(t => badge(t.en)+`<b>${m[t.en]}x</b>`).join(" ");
-        $("rdMyProfileBadge").textContent = state.activeProfile==="tahee"?"태희 도감":"태경 도감";
-        $("btnRdOpenDex").onclick = () => { $("raidDetailModal").classList.add("hidden"); openDetail(b.id); };
-
-        const p = getProf(), mine = [];
-        Object.entries(p).forEach(([id, r]) => {
-          if (!isOwned(r)) return;
-          const ts = getTypes(+id), bm = ts.length ? Math.max(...ts.map(t => m[t]||1)) : 1;
-          const maxCp = Math.max(Number(r.cp)||0, ...(r.instances||[]).map(i => Number(i.cp)||0));
-          const sc = (bm*1000 + (Number(r.star)||0)*80 + maxCp*0.25) * (r.shadow?1.15:1);
-          mine.push({id:+id, bm, cp:maxCp, star:r.star, sh:r.shadow, sc});
-        });
-        mine.sort((a,b) => b.sc - a.sc);
-        $("rdMyTop6").innerHTML = mine.slice(0,6).map((x,i) => `
-          <div class="bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
-            <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${getName(x.id)}</b> ${x.sh?"<span class='text-[10px] text-purple-600 font-bold'>그림자</span>":""}</span>
-            <span class="text-[10px] font-bold">CP ${x.cp||"-"} / ${x.bm}x</span>
-          </div>`).join("") || `<div class="text-xs text-slate-400">보유 포켓몬이 없습니다.</div>`;
-
-        const all = COUNTERS.map(x => ({...x, bm: Math.max(...x.types.map(t => m[t]||1))})).sort((a,b) => (b.bm*100+b.p)-(a.bm*100+a.p)).slice(0,6);
-        $("rdAllTop6").innerHTML = all.map((x,i) => `
-          <div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
-            <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${x.name}</b></span>
-            <span class="font-bold text-rose-600">${x.bm}배</span>
-          </div>`).join("");
-
-        $("raidDetailModal").querySelectorAll("[data-rd-dex]").forEach(el => el.onclick = () => {
-          $("raidDetailModal").classList.add("hidden");
-          openDetail(+el.dataset.rdDex);
-        });
-        $("raidDetailModal").classList.remove("hidden");
+        if (b) openRaidDetail(b);
       }));
     }
 
@@ -944,27 +1057,49 @@
 
     function renderCompare() {
       document.querySelectorAll("[data-compare-filter]").forEach(b => b.className = `btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold ${b.dataset.compareFilter===cmpFilter?"bg-pink-500 text-white border-pink-500":"bg-white text-slate-600"}`);
-      const pT = getProf("tahee"), pG = getProf("taegyeong");
-      const t2g=[], g2t=[], bm=[];
+      const fromKey = $("cmpFrom").value, toKey = $("cmpTo").value;
+      const fromLabel = PROFILE_LABELS[fromKey], toLabel = PROFILE_LABELS[toKey];
+      const pFrom = getProf(fromKey), pTo = getProf(toKey);
+      const canGive = [], bothMissing = [];
       for (let i=1;i<=TOTAL;i++) {
-        const a=isOwned(pT[i]), b=isOwned(pG[i]);
-        if (a && !b) t2g.push(i); else if (!a && b) g2t.push(i); else if (!a && !b) bm.push(i);
+        const a = isOwned(pFrom[i]), b = isOwned(pTo[i]);
+        if (a && !b) canGive.push(i);
+        else if (!a && !b && PROFILE_ORDER.every(k => !isOwned(getProf(k)[i]))) bothMissing.push(i);
       }
       const chips = (arr, c) => arr.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${arr.slice(0,36).map(id=>`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c}">#${id} ${getName(id)}</span>`).join("")}${arr.length>36?`<span class="text-[10px] text-slate-400">외 ${arr.length-36}마리</span>`:""}</div>` : `<div class="text-xs text-slate-400 mt-1">없음</div>`;
-      if (cmpFilter==="t2g") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">태희→태경 가능 (${t2g.length})</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>`;
-      else if (cmpFilter==="g2t") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">태경→태희 가능 (${g2t.length})</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
-      else if (cmpFilter==="bothMissing") $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border"><b class="text-xs">함께 미보유 (${bm.length})</b>${chips(bm,"bg-slate-100 text-slate-700")}</div>`;
-      else if (cmpFilter==="recommended") $("compareContent").innerHTML = `
-        <div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">교환 추천: 태희→태경 (${t2g.length})</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>
-        <div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">교환 추천: 태경→태희 (${g2t.length})</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
-      else $("compareContent").innerHTML = `
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-white rounded-xl p-2.5 border border-pink-200"><div class="text-[10px] text-slate-500">태희→태경</div><div class="text-base font-extrabold text-pink-600">${t2g.length}</div></div>
-          <div class="bg-white rounded-xl p-2.5 border border-amber-200"><div class="text-[10px] text-slate-500">태경→태희</div><div class="text-base font-extrabold text-amber-600">${g2t.length}</div></div>
-          <div class="bg-white rounded-xl p-2.5 border"><div class="text-[10px] text-slate-500">함께 미보유</div><div class="text-base font-extrabold">${bm.length}</div></div>
-        </div>
-        <div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">태희→태경 추천</b>${chips(t2g,"bg-pink-50 text-pink-800")}</div>
-        <div class="bg-white rounded-xl p-3 border border-amber-200"><b class="text-xs text-amber-700">태경→태희 추천</b>${chips(g2t,"bg-amber-50 text-amber-800")}</div>`;
+
+      const summaryCards = PROFILE_ORDER.map(k => {
+        let cnt = 0;
+        for (let i=1;i<=TOTAL;i++) if (isOwned(getProf(k)[i])) cnt++;
+        return `<div class="bg-white rounded-xl p-2.5 border border-slate-200"><div class="text-[10px] text-slate-500">${PROFILE_LABELS[k]} 보유</div><div class="text-base font-extrabold text-slate-800">${cnt}</div></div>`;
+      }).join("");
+
+      if (cmpFilter==="bothMissing") {
+        $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border"><b class="text-xs">가족 모두 미보유 (${bothMissing.length})</b>${chips(bothMissing,"bg-slate-100 text-slate-700")}</div>`;
+        return;
+      }
+      if (cmpFilter==="pair") {
+        $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">${fromLabel}→${toLabel} 교환 가능 (${canGive.length})</b>${chips(canGive,"bg-pink-50 text-pink-800")}</div>`;
+        return;
+      }
+      const recs = [];
+      PROFILE_ORDER.forEach(a => PROFILE_ORDER.forEach(b => {
+        if (a===b) return;
+        let cnt = 0;
+        for (let i=1;i<=TOTAL;i++) if (isOwned(getProf(a)[i]) && !isOwned(getProf(b)[i])) cnt++;
+        if (cnt > 0) recs.push({ a, b, cnt });
+      }));
+      recs.sort((x,y) => y.cnt - x.cnt);
+      const recHtml = recs.slice(0,6).map(r => `<div class="flex justify-between py-1 border-b border-slate-100 last:border-0 text-xs"><span><b>${PROFILE_LABELS[r.a]}</b> → <b>${PROFILE_LABELS[r.b]}</b></span><span class="font-bold text-pink-600">${r.cnt}마리</span></div>`).join("") || `<div class="text-xs text-slate-400">추천 조합이 없습니다.</div>`;
+
+      if (cmpFilter==="recommended") {
+        $("compareContent").innerHTML = `<div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">교환 추천 순위</b><div class="mt-1.5">${recHtml}</div></div>`;
+        return;
+      }
+      $("compareContent").innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">${summaryCards}</div>
+        <div class="bg-white rounded-xl p-3 border border-pink-200"><b class="text-xs text-pink-700">${fromLabel}→${toLabel} 교환 가능 (${canGive.length})</b>${chips(canGive,"bg-pink-50 text-pink-800")}</div>
+        <div class="bg-white rounded-xl p-3 border border-slate-200"><b class="text-xs text-slate-700">교환 추천 순위</b><div class="mt-1.5">${recHtml}</div></div>`;
     }
 
     // 이벤트 연결
@@ -972,8 +1107,12 @@
     $("btnGlobalShiny").onclick = () => { globalShiny = !globalShiny; updateHeader(); renderDex(); };
     $("btnOpenParent").onclick = () => $("parentModal").classList.remove("hidden");
     $("btnFamilyFab").onclick = () => $("familyModal").classList.remove("hidden");
-    $("btnProfileTahee").onclick = () => { state.activeProfile="tahee"; save(false); renderDex(); if(tab==="compare") renderCompare(); };
-    $("btnProfileTaegyeong").onclick = () => { state.activeProfile="taegyeong"; save(false); renderDex(); if(tab==="compare") renderCompare(); };
+    document.querySelectorAll("[data-profile]").forEach(b => b.onclick = () => {
+      state.activeProfile = b.dataset.profile;
+      save(false);
+      renderDex();
+      if (tab==="compare") renderCompare();
+    });
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
     $("searchInput").oninput = () => { visible=PAGE; renderDex(); };
     $("btnClearSearch").onclick = () => { $("searchInput").value=""; visible=PAGE; renderDex(); };
@@ -989,6 +1128,8 @@
     $("btnQuizCry").onclick = () => { if (quizCur) new Audio(cryUrl(quizCur)).play().catch(()=>{}); };
     $("btnQuizNext").onclick = nextQuiz;
     document.querySelectorAll("[data-compare-filter]").forEach(b => b.onclick = () => { cmpFilter=b.dataset.compareFilter; renderCompare(); });
+    $("cmpFrom").onchange = () => { if (tab==="compare") renderCompare(); };
+    $("cmpTo").onchange = () => { if (tab==="compare") renderCompare(); };
     $("btnDetailViewNormal").onclick = () => { detailShiny=false; renderDetail(); };
     $("btnDetailViewShiny").onclick = () => { detailShiny=true; renderDetail(); };
     $("btnDetailFavorite").onclick = () => { const r=getRec(detailId); r.favorite=!r.favorite; save(true); renderDetail(); renderDex(); };
@@ -1046,7 +1187,7 @@
     $("inputImportJson").onchange = e => {
       const f = e.target.files?.[0]; if (!f) return;
       const rd = new FileReader();
-      rd.onload = () => { try { const j=JSON.parse(rd.result); if (j.profiles) { state=j; save(true); renderDex(); toast("복원 완료!"); } } catch { toast("잘못된 파일입니다."); } };
+      rd.onload = () => { try { const j=JSON.parse(rd.result); if (j.profiles) { state=j; PROFILE_ORDER.forEach(k=>{if(!state.profiles[k])state.profiles[k]={};}); if(!PROFILE_ORDER.includes(state.activeProfile))state.activeProfile="dad"; save(true); renderDex(); toast("복원 완료!"); } } catch { toast("잘못된 파일입니다."); } };
       rd.readAsText(f); e.target.value="";
     };
     $("btnResetProfile").onclick = () => {
