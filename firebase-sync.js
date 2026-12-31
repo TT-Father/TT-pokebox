@@ -53,14 +53,17 @@ let tradesData = [];
 let raidsData = [];
 let syncTimer = null;
 
-// 스타일 삽입 (컴팩트 UI)
+// 스타일 삽입 (컴팩트 UI, 모바일 하단 네비 회피)
 const style = document.createElement("style");
 style.textContent = `
   #tt-sync-fab {
-    position: fixed; right: 14px; bottom: 16px; z-index: 9998;
+    position: fixed; right: 14px; bottom: 76px; z-index: 9998;
     background: #2563eb; color: #fff; border: none; border-radius: 999px;
     padding: 9px 14px; font-size: 12px; font-weight: 700;
     box-shadow: 0 4px 12px rgba(37,99,235,.35); cursor: pointer;
+  }
+  @media (min-width: 768px) {
+    #tt-sync-fab { bottom: 20px; }
   }
   #tt-sync-modal {
     display: none; position: fixed; inset: 0; z-index: 9999;
@@ -73,7 +76,7 @@ style.textContent = `
     box-shadow: 0 12px 32px rgba(0,0,0,.22); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   .tts-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .tts-head h3 { margin: 0; font-size: 14px; }
+  .tts-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
   .tts-close { border: none; background: #e2e8f0; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
   .tts-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
   .tts-tab {
@@ -186,7 +189,6 @@ document.body.appendChild(modal);
 
 const $ = (id) => document.getElementById(id);
 
-// 초기값 채우기
 $("tts-code").value = cfg.familyCode || "";
 $("tts-nick").value = cfg.nickname || "";
 $("tts-caught").value = (cfg.caught || []).join(", ");
@@ -200,250 +202,4 @@ modal.addEventListener("click", (e) => {
   if (e.target === modal) modal.classList.remove("open");
 });
 
-document.querySelectorAll(".tts-tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tts-tab").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tts-pane").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    $("tts-pane-" + btn.dataset.tab).classList.add("active");
-  });
-});
-
-function setStatus(msg) {
-  $("tts-conn-status").textContent = "상태: " + msg;
-}
-
-function clearUnsubs() {
-  unsubs.forEach((fn) => fn());
-  unsubs = [];
-}
-
-function renderMembers() {
-  const el = $("tts-members-list");
-  if (!membersData.length) {
-    el.innerHTML = "<div class='tts-status'>아직 등록된 가족 구성원이 없습니다.</div>";
-    return;
-  }
-  const rows = membersData.map((m) => `
-    <tr>
-      <td><b>${m.nickname || "익명"}</b></td>
-      <td>${(m.caught || []).length}종</td>
-      <td>${(m.shiny || []).length}종</td>
-      <td title="${(m.tradeOut || []).join(", ")}">${(m.tradeOut || []).join(",") || "-"}</td>
-      <td title="${(m.tradeIn || []).join(", ")}">${(m.tradeIn || []).join(",") || "-"}</td>
-    </tr>
-  `).join("");
-  el.innerHTML = `
-    <table class="tts-table">
-      <thead><tr><th>닉네임</th><th>보유</th><th>이로치</th><th>줄 수 있음</th><th>구함</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  `;
-}
-
-function renderTrades() {
-  const el = $("tts-trades-list");
-  if (!tradesData.length) {
-    el.innerHTML = "<div class='tts-status'>등록된 교환 제안이 없습니다.</div>";
-    return;
-  }
-  el.innerHTML = tradesData.map((t) => {
-    const bCls = t.status === "accepted" ? "tts-b-accepted" : (t.status === "done" ? "tts-b-done" : "tts-b-pending");
-    const sLabel = t.status === "accepted" ? "수락됨" : (t.status === "done" ? "완료" : "대기중");
-    return `
-      <div class="tts-card">
-        <div class="tts-row" style="justify-content:space-between;margin-bottom:4px;">
-          <span><b>${t.fromName}</b> → <b>${t.toName}</b></span>
-          <span class="tts-badge ${bCls}">${sLabel}</span>
-        </div>
-        <div>줄 포켓몬: #${t.offerId} / 받을 포켓몬: #${t.requestId}</div>
-        <div class="tts-row" style="margin-top:6px;margin-bottom:0;">
-          ${t.status === "pending" ? `<button class="tts-btn ok" data-act="accept" data-id="${t.id}">수락</button>` : ""}
-          ${t.status !== "done" ? `<button class="tts-btn sub" data-act="done" data-id="${t.id}">완료</button>` : ""}
-          <button class="tts-btn del" data-act="del" data-id="${t.id}">삭제</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  el.querySelectorAll("button[data-act]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      if (!cfg.familyCode) return;
-      const ref = doc(db, "families", cfg.familyCode, "trades", btn.dataset.id);
-      if (btn.dataset.act === "accept") await updateDoc(ref, { status: "accepted" });
-      if (btn.dataset.act === "done") await updateDoc(ref, { status: "done" });
-      if (btn.dataset.act === "del") await deleteDoc(ref);
-    });
-  });
-}
-
-function renderRaids() {
-  const el = $("tts-raids-list");
-  if (!raidsData.length) {
-    el.innerHTML = "<div class='tts-status'>예정된 레이드 파티가 없습니다.</div>";
-    return;
-  }
-  const myUid = currentUser?.uid;
-  el.innerHTML = raidsData.map((r) => {
-    const members = r.members || {};
-    const names = Object.values(members).map((v) => v.name).join(", ") || "없음";
-    const joined = myUid && Boolean(members[myUid]);
-    return `
-      <div class="tts-card">
-        <div class="tts-row" style="justify-content:space-between;margin-bottom:4px;">
-          <span><b>${r.bossName}</b> (${r.schedule})</span>
-          <span class="tts-status" style="margin:0;">주최: ${r.hostName}</span>
-        </div>
-        <div>참여자(${Object.keys(members).length}): ${names}</div>
-        <div class="tts-row" style="margin-top:6px;margin-bottom:0;">
-          <button class="tts-btn ${joined ? "sub" : "ok"}" data-ract="${joined ? "leave" : "join"}" data-id="${r.id}">
-            ${joined ? "참여 취소" : "참여하기"}
-          </button>
-          <button class="tts-btn del" data-ract="del" data-id="${r.id}">삭제</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  el.querySelectorAll("button[data-ract]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      if (!cfg.familyCode || !currentUser) return;
-      const ref = doc(db, "families", cfg.familyCode, "raids", btn.dataset.id);
-      if (btn.dataset.ract === "join") {
-        await updateDoc(ref, {
-          [`members.${currentUser.uid}`]: { name: cfg.nickname || "익명" }
-        });
-      } else if (btn.dataset.ract === "leave") {
-        await updateDoc(ref, {
-          [`members.${currentUser.uid}`]: deleteField()
-        });
-      } else if (btn.dataset.ract === "del") {
-        await deleteDoc(ref);
-      }
-    });
-  });
-}
-
-function subscribeFamily(familyCode) {
-  clearUnsubs();
-  if (!currentUser || !familyCode || familyCode.length < 6) return;
-
-  unsubs.push(
-    onSnapshot(collection(db, "families", familyCode, "members"), (snap) => {
-      membersData = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderMembers();
-    }, (err) => setStatus("구성원 구독 오류: " + err.message))
-  );
-
-  unsubs.push(
-    onSnapshot(collection(db, "families", familyCode, "trades"), (snap) => {
-      tradesData = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderTrades();
-    }, (err) => setStatus("교환 구독 오류: " + err.message))
-  );
-
-  unsubs.push(
-    onSnapshot(collection(db, "families", familyCode, "raids"), (snap) => {
-      raidsData = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderRaids();
-    }, (err) => setStatus("레이드 구독 오류: " + err.message))
-  );
-
-  setStatus(`연결됨 (${familyCode})`);
-}
-
-async function pushMySnapshot(override) {
-  if (!currentUser || !cfg.familyCode || cfg.familyCode.length < 6) return;
-  const payload = {
-    nickname: override?.nickname ?? cfg.nickname ?? "익명",
-    caught: override?.caught ?? cfg.caught ?? [],
-    shiny: override?.shiny ?? cfg.shiny ?? [],
-    tradeOut: override?.tradeOut ?? cfg.tradeOut ?? [],
-    tradeIn: override?.tradeIn ?? cfg.tradeIn ?? [],
-    updatedAt: serverTimestamp()
-  };
-  await setDoc(doc(db, "families", cfg.familyCode, "members", currentUser.uid), payload, { merge: true });
-}
-
-$("tts-save-btn").addEventListener("click", async () => {
-  const code = $("tts-code").value.trim().toUpperCase();
-  if (code.length < 6) {
-    alert("가족 코드는 6자 이상 입력해 주세요.");
-    return;
-  }
-  cfg = {
-    familyCode: code,
-    nickname: $("tts-nick").value.trim() || "익명",
-    caught: parseNums($("tts-caught").value),
-    shiny: parseNums($("tts-shiny").value),
-    tradeOut: parseNums($("tts-out").value),
-    tradeIn: parseNums($("tts-in").value)
-  };
-  saveCfg(cfg);
-  try {
-    subscribeFamily(cfg.familyCode);
-    await pushMySnapshot();
-    setStatus(`저장 및 동기화 완료 (${cfg.familyCode})`);
-  } catch (e) {
-    setStatus("저장 오류: " + e.message);
-  }
-});
-
-$("tts-tr-add").addEventListener("click", async () => {
-  if (!currentUser || !cfg.familyCode) return alert("먼저 설정 탭에서 가족 코드를 저장해 주세요.");
-  const toName = $("tts-tr-to").value.trim();
-  const offerId = parseInt($("tts-tr-offer").value, 10);
-  const requestId = parseInt($("tts-tr-req").value, 10);
-  if (!toName || !Number.isFinite(offerId) || !Number.isFinite(requestId)) {
-    return alert("대상 닉네임, 줄 번호, 받을 번호를 모두 입력해 주세요.");
-  }
-  await addDoc(collection(db, "families", cfg.familyCode, "trades"), {
-    fromUid: currentUser.uid,
-    fromName: cfg.nickname || "익명",
-    toName,
-    offerId,
-    requestId,
-    status: "pending",
-    createdAt: serverTimestamp()
-  });
-  $("tts-tr-offer").value = "";
-  $("tts-tr-req").value = "";
-});
-
-$("tts-rd-add").addEventListener("click", async () => {
-  if (!currentUser || !cfg.familyCode) return alert("먼저 설정 탭에서 가족 코드를 저장해 주세요.");
-  const bossName = $("tts-rd-boss").value.trim();
-  const schedule = $("tts-rd-time").value.trim();
-  if (!bossName || !schedule) return alert("보스명과 일시를 입력해 주세요.");
-  await addDoc(collection(db, "families", cfg.familyCode, "raids"), {
-    bossName,
-    schedule,
-    hostName: cfg.nickname || "익명",
-    members: { [currentUser.uid]: { name: cfg.nickname || "익명" } },
-    createdAt: serverTimestamp()
-  });
-  $("tts-rd-boss").value = "";
-  $("tts-rd-time").value = "";
-});
-
-// 외부 app.js 연동용 전역 API (2초 디바운스)
-window.TTFamilySync = {
-  scheduleMemberSync(partial) {
-    cfg = { ...cfg, ...partial };
-    saveCfg(cfg);
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => { pushMySnapshot().catch(console.error); }, 2000);
-  }
-};
-
-// 익명 로그인 자동 시작
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    currentUser = user;
-    if (cfg.familyCode && cfg.familyCode.length >= 6) {
-      subscribeFamily(cfg.familyCode);
-    }
-  } else {
-    signInAnonymously(auth).catch((err) => setStatus("인증 오류: " + err.message));
-  }
-});
+document.querySelectorAll
