@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>태희·태경 포켓몬고 도감</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="포켓몬도감" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <h1>태희·태경 포켓몬고 도감</h1>
+      <span id="summary-badge" class="badge">보유 0 / 이로치 0</span>
+    </div>
+    <nav class="main-tabs">
+      <button class="tab-btn active" data-tab="dex">도감</button>
+      <button class="tab-btn" data-tab="type">상성 계산</button>
+      <button class="tab-btn" data-tab="raid">레이드</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 도감 탭 -->
+    <section id="tab-dex" class="tab-pane active">
+      <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="이름 또는 번호 검색" />
+        <select id="filter-status">
+          <option value="all">전체</option>
+          <option value="caught">보유</option>
+          <option value="missing">미보유</option>
+          <option value="shiny">이로치</option>
+          <option value="shadow">쉐도우</option>
+          <option value="lucky">반짝이</option>
+          <option value="tradeOut">교환가능</option>
+          <option value="tradeIn">구함</option>
+        </select>
+      </div>
+      <div class="add-bar">
+        <input type="number" id="add-id" placeholder="번호" min="1" max="1025" />
+        <input type="text" id="add-name" placeholder="포켓몬 이름 추가" />
+        <button id="add-btn">추가</button>
+      </div>
+      <div class="table-wrap">
+        <table class="dex-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>이름</th>
+              <th>보유</th>
+              <th>이로치</th>
+              <th>쉐도우</th>
+              <th>반짝이</th>
+              <th>IV</th>
+              <th>교환</th>
+            </tr>
+          </thead>
+          <tbody id="dex-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 상성 계산 탭 -->
+    <section id="tab-type" class="tab-pane">
+      <div class="card">
+        <div class="row">
+          <label>상대 타입1</label>
+          <select id="def-type1"></select>
+        </div>
+        <div class="row">
+          <label>상대 타입2</label>
+          <select id="def-type2"></select>
+        </div>
+        <div id="type-result" class="type-result"></div>
+      </div>
+    </section>
+
+    <!-- 레이드 탭 -->
+    <section id="tab-raid" class="tab-pane">
+      <div class="card">
+        <div class="row">
+          <input type="text" id="raid-memo" placeholder="메모 (예: 수요일 18시 레이드아워)" />
+          <button id="raid-save-btn">저장</button>
+        </div>
+        <p class="hint">가족과 함께 공유하는 레이드 파티방은 우측 하단 <b>가족 공유 → 레이드</b> 탭에서 실시간 등록/참여할 수 있습니다.</p>
+        <div id="raid-memo-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+  <script type="module" src="./firebase-sync.js"></script>
+</body>
+</html>
