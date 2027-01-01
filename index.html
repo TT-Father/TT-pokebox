@@ -26,6 +26,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .silhouette { filter: brightness(0); transition: filter .25s ease; }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    body.view-only [data-q], body.view-only .edit-ctl { opacity: .45; }
     .compact-table th, .compact-table td {
       border: 1px solid #e2e8f0; padding: 4px 6px; font-size: 11px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -88,6 +89,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-3 pt-2.5 space-y-2.5">
+    <div id="viewOnlyBar" class="hidden bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5 text-[11px] font-bold text-slate-700"></div>
 
     <!-- 1. 도감 탭 -->
     <section id="viewDex" class="space-y-2.5">
@@ -129,7 +131,7 @@
         </div>
         <div class="flex justify-between text-[10px] text-slate-500 px-0.5">
           <span>검색 결과 <strong id="resultCount" class="text-slate-800">1,025</strong>마리</span>
-          <span id="typeFilterHint" class="hidden text-amber-700 font-bold">※ 타입 필터는 캐시/기본 데이터 기준</span>
+          <span id="typeFilterHint" class="hidden text-amber-700 font-bold">※ 기본 모습의 타입 기준</span>
         </div>
       </div>
 
@@ -150,17 +152,19 @@
       <div class="bg-white rounded-xl border border-orange-200 p-2.5 space-y-2">
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" id="btnRaidSubBoss" class="btn-tap py-1.5 rounded-lg border text-xs font-extrabold">🔥 레이드 일정</button>
-          <button type="button" id="btnRaidSubWeekly" class="btn-tap py-1.5 rounded-lg border text-xs font-extrabold">📅 주간 이벤트</button>
+          <button type="button" id="btnRaidSubWeekly" class="btn-tap py-1.5 rounded-lg border text-xs font-extrabold">📅 이벤트 일정</button>
         </div>
         <div id="raidFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-raid-filter="all" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">전체</button>
           <button type="button" data-raid-filter="active" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">진행 중</button>
           <button type="button" data-raid-filter="upcoming" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">예정</button>
           <button type="button" data-raid-filter="legendary" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">5성 전설</button>
+          <button type="button" data-raid-filter="low" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">1·3성</button>
           <button type="button" data-raid-filter="mega" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">메가</button>
           <button type="button" data-raid-filter="shadow" class="btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold">그림자</button>
         </div>
       </div>
+      <div id="scheduleInfo" class="flex items-center justify-between gap-2 text-[10px] text-slate-500 px-0.5"></div>
       <div id="raidContent" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
     </section>
 
@@ -312,7 +316,7 @@
         </div>
 
         <div class="bg-slate-50 rounded-xl p-2.5 border text-xs space-y-1">
-          <div class="font-extrabold">⚔️ 방어 약점 요약 (4배 / 2배)</div>
+          <div class="font-extrabold">⚔️ 방어 약점 요약 (2.56배 / 1.6배)</div>
           <div id="detailWeakness" class="space-y-1"></div>
         </div>
       </div>
@@ -387,6 +391,7 @@
         <div class="space-y-1.5">
           <h3 class="text-xs font-extrabold text-amber-900">🏆 전체 포켓몬 추천 카운터 (TOP 6)</h3>
           <div id="rdAllTop6" class="space-y-1"></div>
+          <p class="text-[10px] text-slate-500">※ 포켓몬의 타입 기준 추천이에요. 실제로 배운 기술은 반영되지 않아요.</p>
         </div>
       </div>
     </div>
@@ -457,6 +462,17 @@
         <div id="fp-cfg" class="space-y-1.5">
           <input id="fCode" placeholder="가족 코드 (6자 이상, 예: KANG27)" class="w-full h-8 px-2.5 rounded-lg border border-slate-300" />
           <input id="fNick" placeholder="닉네임 (예: 아빠, 엄마, 태경, 태희)" class="w-full h-8 px-2.5 rounded-lg border border-slate-300" />
+          <label class="block text-[11px] font-bold text-slate-700">이 기기의 도감 주인
+            <select id="fOwner" class="mt-1 w-full h-8 px-2 rounded-lg border border-slate-300 bg-white font-bold">
+              <option value="">선택해 주세요</option>
+              <option value="dad">아빠 (아빠 도감만 수정)</option>
+              <option value="mom">엄마 (엄마 도감만 수정)</option>
+              <option value="taegyeong">태경 (태경 도감만 수정)</option>
+              <option value="tahee">태희 (태희 도감만 수정)</option>
+              <option value="all">공용 기기 (모든 도감 수정)</option>
+            </select>
+          </label>
+          <p class="text-[10px] text-slate-500">다른 도감은 보기만 할 수 있어요. 도감 하나의 주인은 기기 한 대예요.</p>
           <button type="button" id="fSaveBtn" class="w-full py-2 rounded-lg bg-blue-600 text-white font-extrabold">저장 및 실시간 연결</button>
           <div id="fStatus" class="text-[11px] text-slate-500">상태: 대기 중</div>
         </div>
@@ -549,34 +565,21 @@
       534:"노보청",609:"샹델라",639:"테라키온",643:"레시라무",644:"제크로무",646:"큐레무",658:"개굴닌자",
       791:"솔가레오",792:"루나아라",888:"자시안",889:"자마젠타",906:"나오하",909:"뜨아거",912:"꾸왁스"
     };
-    const SEED_TYPES = {
-      3:["grass","poison"],6:["fire","flying"],9:["water"],25:["electric"],65:["psychic"],68:["fighting"],94:["ghost","poison"],
-      130:["water","flying"],133:["normal"],143:["normal"],149:["dragon","flying"],150:["psychic"],248:["rock","dark"],
-      249:["psychic","flying"],250:["fire","flying"],282:["psychic","fairy"],373:["dragon","flying"],376:["steel","psychic"],
-      382:["water"],383:["ground"],384:["dragon","flying"],445:["dragon","ground"],448:["fighting","steel"],
-      464:["ground","rock"],473:["ice","ground"],483:["steel","dragon"],484:["water","dragon"],487:["ghost","dragon"],
-      534:["fighting"],609:["ghost","fire"],639:["rock","fighting"],643:["dragon","fire"],644:["dragon","electric"],
-      646:["dragon","ice"],658:["water","dark"],791:["psychic","steel"],792:["psychic","ghost"],888:["fairy","steel"]
-    };
+    // 1~1025번 타입표: 한 마리당 2글자 (a~r = TYPES 순서, "-" = 단일 타입)
+    const TYPE_CODES = "ehehehb-b-bjc-c-c-l-l-ljlhlhlhajajaja-a-ajajh-h-d-d-i-i-h-h-hih-h-hir-r-b-b-ararhjhjehehehlelelhlhi-i-a-a-c-c-g-g-b-b-c-c-cgk-k-k-g-g-g-ehehehchchmimimib-b-ckckdqdqajajajc-cfh-h-c-cfnhnhnhmik-k-c-c-d-d-ekeki-i-g-g-a-h-h-imima-e-a-c-c-c-c-c-ckkrljfkd-b-l-a-c-cjcfa-a-c-d-b-a-mcmcmcmcmja-fjdjbjo-o-ojk-k-e-e-e-b-b-b-c-c-c-a-a-ajajljljlhlhhjcdcdd-r-arr-rjkjkjd-d-d-e-crcrm-c-ejejeja-e-e-ljcicik-p-pjckn-k-k-akl-lqa-ijqir-r-chlqlmlgpfa-a-b-bmfificmc-c-fjcjqjpbpbcoi-i-a-a-a-g-g-fkd-b-a-a-d-b-c-mimimpkjbjkee-e-e-b-bgbgc-cicip-p-a-a-l-l-ljl-lhcececee-epepajajcjcjkrkrkrlclje-ega-a-a-liljlna-a-a-g-g-arm-a-a-pnqrqmqmqmgkgkd-d-d-d-l-l-ehh-h-cpcpc-c-bibib-k-k-a-i-ioioe-epajoja-h-mkmkcicic-cpikikmememlmlc-c-a-a-n-n-n-n-ejk-p-k-f-f-fcfcfcc-c-c-cmc-o-o-ojqkqkqkm-f-q-okokc-i-ojqkk-e-e-eib-bgbgc-c-cqajajaja-acl-l-d-d-d-ehehm-m-mqmql-leljljljd-c-c-e-e-c-cia-njnja-a-n-pja-a-k-hphpqkqkm-kra-ajnpoioioia-g-gqi-i-hlhphghge-c-c-cjefefpfdqa-ime-d-b-rjlje-f-ijfia-kgmqn-fndnk-k-k-qocobqa-nok-c-c-p-e-a-kbe-e-e-b-bgbgc-c-c-a-a-a-a-a-p-p-e-e-b-b-c-c-k-k-ajajajd-d-m-m-m-kjkji-iqa-g-g-g-c-cicig-g-lelelelhlhlherere-e-c-ipipipb-b-e-lmlmpgpgkjn-n-cmcmmjmjh-h-p-p-a-a-k-k-k-k-k-k-cjcjf-f-f-aeaedjl-lqehehcncnc-ldldeqeqq-q-q-d-d-d-k-k-nbnbnbo-o-o-f-f-f-l-l-idg-g-o-ininpqpqa-ajajpjpjb-lqpopopolblbqgmgegj-djobodijofcgaklqe-e-egb-b-bkc-c-cpa-aiajbjbjl-l-ljbabar-r-r-e-e-g-gpa-k-k-qnqnqnr-r-r-r-pkpkmcmchchoc-c-dadamomomfmfr-gjdrmro-o-o-qrnenenenef-f-jojor-pjoimrknbcejejenb-b-bpc-c-crajajaja-a-l-ldldg-gfbjlrlrm-m-c-hchci-i-clcle-e-ererhbhbagage-e-e-r-akg-lclcninic-a-a-mja-bodqnrckaoneo-ogogdrkrercrk-k-kqknmhlglgd-qjeqpok-qrgnh-homqbnd-q-q-e-e-e-b-b-b-c-c-c-a-a-j-j-jql-lklkp-p-e-e-a-a-c-cmd-d-m-mbmbeoeoeoi-i-jcc-c-dhdhblblg-g-n-n-k-k-krprprprpaq-n-g-fkinr-r-g-d-flflm-f-kadpq-q-dodfcocfqoonononr-g-hog-gpped-o-f-n-keaklmiacnghphrje-e-epb-b-bnc-c-cga-a-l-l-l-lpd-dgdga-a-r-r-eaeaeaajm-m-m-b-bkbnd-d-djdjp-p-hahaenenieiem-e-ebl-lkk-k-rqrqrqc-c-jpc-c-qhqhoaq-mhmhn-n-jgf-f-ckc-ocgnhiaka-pqigrkepnrlgdiiqfcgdpjbhmdofofofn-qnpepfpipboprggodocoekeoenenhghkhre-qoeobodomkqka-hn";
+    const baseTypes = id => [...TYPE_CODES.slice((id-1)*2, id*2)].filter(c => c !== "-").map(c => TYPES[c.charCodeAt(0)-97].en);
     const RAID_CP_GUIDE = {
-      150: { cp: "1,829 ~ 2,387", cp100: "2,387", boost: "2,287 ~ 2,984", boost100: "2,984", min: "3~5명", shiny: "이로치 해금", note: "그림자는 정화 전/후 CP가 다를 수 있음" },
-      248: { cp: "1,656 ~ 2,191", cp100: "2,191", boost: "2,070 ~ 2,739", boost100: "2,739", min: "2~4명", shiny: "이로치 해금", note: "격투·풀·물·땅 4배/2배 카운터 추천" },
-      384: { cp: "1,792 ~ 2,352", cp100: "2,352", boost: "2,240 ~ 2,940", boost100: "2,940", min: "2~4명", shiny: "이로치 해금", note: "얼음 4배 약점, 얼음 타입 파티 필수" },
-      448: { cp: "1,355 ~ 1,808", cp100: "1,808", boost: "1,694 ~ 2,261", boost100: "2,261", min: "2~3명", shiny: "이로치 해금", note: "불꽃·땅·격투 카운터로 빠른 공략 가능" },
-      646: { cp: "1,568 ~ 2,070", cp100: "2,070", boost: "1,960 ~ 2,588", boost100: "2,588", min: "3~5명", shiny: "이로치 해금", note: "격투·강철·바위·드래곤 공략 추천" }
+      150: { cp: "2,294 ~ 2,387", cp100: "2,387", boost: "2,868 ~ 2,984", boost100: "2,984", cpShadow: "2,220 ~ 2,387", boostShadow: "2,776 ~ 2,984", min: "3~5명", shiny: "이로치 해금", note: "그림자는 정화 전/후 CP가 다를 수 있음" },
+      248: { cp: "2,103 ~ 2,191", cp100: "2,191", boost: "2,629 ~ 2,739", boost100: "2,739", cpShadow: "2,034 ~ 2,191", boostShadow: "2,543 ~ 2,739", min: "2~4명", shiny: "이로치 해금", note: "격투 2.56배, 풀·물·땅 1.6배 카운터 추천" },
+      384: { cp: "2,102 ~ 2,191", cp100: "2,191", boost: "2,627 ~ 2,739", boost100: "2,739", cpShadow: "2,031 ~ 2,191", boostShadow: "2,540 ~ 2,739", min: "2~4명", shiny: "이로치 해금", note: "얼음 2.56배 약점, 얼음 타입 파티 필수" },
+      448: { cp: "1,469 ~ 1,544", cp100: "1,544", boost: "1,837 ~ 1,930", boost100: "1,930", cpShadow: "1,411 ~ 1,544", boostShadow: "1,764 ~ 1,930", min: "2~3명", shiny: "이로치 해금", note: "불꽃·땅·격투 카운터로 빠른 공략 가능" },
+      646: { cp: "1,957 ~ 2,042", cp100: "2,042", boost: "2,446 ~ 2,553", boost100: "2,553", cpShadow: "1,890 ~ 2,042", boostShadow: "2,362 ~ 2,553", min: "3~5명", shiny: "이로치 해금", note: "격투·강철·바위·드래곤 공략 추천" }
     };
-    const RAID_BOSSES = [
-      {id:384,name:"레쿠쟈",tier:"legendary",status:"active",date:"진행 중",types:["dragon","flying"]},
-      {id:646,name:"큐레무",tier:"legendary",status:"upcoming",date:"1월 예정",types:["dragon","ice"]},
-      {id:150,name:"뮤츠",tier:"shadow",status:"active",date:"주말 그림자",types:["psychic"]},
-      {id:448,name:"메가 루카리오",tier:"mega",status:"upcoming",date:"1월 예정",types:["fighting","steel"]},
-      {id:248,name:"메가 마기라스",tier:"mega",status:"active",date:"진행 중",types:["rock","dark"]}
-    ];
-    const WEEKLY = [
-      {title:"스포트라이트 아워",date:"매주 화 18:00~19:00",desc:"특정 포켓몬 대량 발생 및 보너스"},
-      {title:"레이드 아워",date:"매주 수 18:00~19:00",desc:"5성 전설 레이드 집중 출현"},
-      {title:"그림자 전설 레이드",date:"매주 토·일",desc:"주말 5성 그림자 보스 등장"}
-    ];
+    const RAID_BOSSES = [], WEEKLY = []; // 아래 "일정 자동 갱신"에서 채움
+    const KO_NAMES = "이상해씨|이상해풀|이상해꽃|파이리|리자드|리자몽|꼬부기|어니부기|거북왕|캐터피|단데기|버터플|뿔충이|딱충이|독침붕|구구|피죤|피죤투|꼬렛|레트라|깨비참|깨비드릴조|아보|아보크|피카츄|라이츄|모래두지|고지|니드런♀|니드리나|니드퀸|니드런♂|니드리노|니드킹|삐삐|픽시|식스테일|나인테일|푸린|푸크린|주뱃|골뱃|뚜벅쵸|냄새꼬|라플레시아|파라스|파라섹트|콘팡|도나리|디그다|닥트리오|나옹|페르시온|고라파덕|골덕|망키|성원숭|가디|윈디|발챙이|슈륙챙이|강챙이|캐이시|윤겔라|후딘|알통몬|근육몬|괴력몬|모다피|우츠동|우츠보트|왕눈해|독파리|꼬마돌|데구리|딱구리|포니타|날쌩마|야돈|야도란|코일|레어코일|파오리|두두|두트리오|쥬쥬|쥬레곤|질퍽이|질뻐기|셀러|파르셀|고오스|고우스트|팬텀|롱스톤|슬리프|슬리퍼|크랩|킹크랩|찌리리공|붐볼|아라리|나시|탕구리|텅구리|시라소몬|홍수몬|내루미|또가스|또도가스|뿔카노|코뿌리|럭키|덩쿠리|캥카|쏘드라|시드라|콘치|왕콘치|별가사리|아쿠스타|마임맨|스라크|루주라|에레브|마그마|쁘사이저|켄타로스|잉어킹|갸라도스|라프라스|메타몽|이브이|샤미드|쥬피썬더|부스터|폴리곤|암나이트|암스타|투구|투구푸스|프테라|잠만보|프리져|썬더|파이어|미뇽|신뇽|망나뇽|뮤츠|뮤|치코리타|베이리프|메가니움|브케인|마그케인|블레이범|리아코|엘리게이|장크로다일|꼬리선|다꼬리|부우부|야부엉|레디바|레디안|페이검|아리아도스|크로뱃|초라기|랜턴|피츄|삐|푸푸린|토게피|토게틱|네이티|네이티오|메리프|보송송|전룡|아르코|마릴|마릴리|꼬지모|왕구리|통통코|두코|솜솜코|에이팜|해너츠|해루미|왕자리|우파|누오|에브이|블래키|니로우|야도킹|무우마|안농|마자용|키링키|피콘|쏘콘|노고치|글라이거|강철톤|블루|그랑블루|침바루|핫삼|단단지|헤라크로스|포푸니|깜지곰|링곰|마그마그|마그카르고|꾸꾸리|메꾸리|코산호|총어|대포무노|딜리버드|만타인|무장조|델빌|헬가|킹드라|코코리|코리갑|폴리곤2|노라키|루브도|배루키|카포에라|뽀뽀라|에레키드|마그비|밀탱크|해피너스|라이코|앤테이|스이쿤|애버라스|데기라스|마기라스|루기아|칠색조|세레비|나무지기|나무돌이|나무킹|아차모|영치코|번치코|물짱이|늪짱이|대짱이|포챠나|그라에나|지그제구리|직구리|개무소|실쿤|뷰티플라이|카스쿤|독케일|연꽃몬|로토스|로파파|도토링|잎새코|다탱구|테일로|스왈로|갈모매|패리퍼|랄토스|킬리아|가디안|비구술|비나방|버섯꼬|버섯모|게을로|발바로|게을킹|토중몬|아이스크|껍질몬|소곤룡|노공룡|폭음룡|마크탕|하리뭉|루리리|코코파스|에나비|델케티|깜까미|입치트|가보리|갱도라|보스로라|요가랑|요가램|썬더라이|썬더볼트|플러시|마이농|볼비트|네오비트|로젤리아|꼴깍몬|꿀꺽몬|샤프니아|샤크니아|고래왕자|고래왕|둔타|폭타|코터스|피그점프|피그킹|얼루기|톱치|비브라바|플라이곤|선인왕|밤선인|파비코|파비코리|쟝고|세비퍼|루나톤|솔록|미꾸리|메깅|가재군|가재장군|오뚝군|점토도리|릴링|릴리요|아노딥스|아말도|빈티나|밀로틱|캐스퐁|켈리몬|어둠대신|다크펫|해골몽|미라몽|트로피우스|치렁|앱솔|마자|눈꼬마|얼음귀신|대굴레오|씨레오|씨카이저|진주몽|헌테일|분홍장이|시라칸|사랑동이|아공이|쉘곤|보만다|메탕|메탕구|메타그로스|레지락|레지아이스|레지스틸|라티아스|라티오스|가이오가|그란돈|레쿠쟈|지라치|테오키스|모부기|수풀부기|토대부기|불꽃숭이|파이숭이|초염몽|팽도리|팽태자|엠페르트|찌르꼬|찌르버드|찌르호크|비버니|비버통|귀뚤뚜기|귀뚤톡크|꼬링크|럭시오|렌트라|꼬몽울|로즈레이드|두개도스|램펄드|방패톱스|바리톱스|도롱충이|도롱마담|나메일|세꿀버리|비퀸|파치리스|브이젤|플로젤|체리버|체리꼬|깝질무|트리토돈|겟핸보숭|흔들풍손|둥실라이드|이어롤|이어롭|무우마직|돈크로우|나옹마|몬냥이|랑딸랑|스컹뿡|스컹탱크|동미러|동탁군|꼬지지|흉내내|핑복|페라페|화강돌|딥상어동|한바이트|한카리아스|먹고자|리오르|루카리오|히포포타스|하마돈|스콜피|드래피온|삐딱구리|독개굴|무스틈니|형광어|네오라이트|타만타|눈쓰개|눈설왕|포푸니라|자포코일|내룸벨트|거대코뿌리|덩쿠림보|에레키블|마그마번|토게키스|메가자리|리피아|글레이시아|글라이온|맘모꾸리|폴리곤Z|엘레이드|대코파스|야느와르몽|눈여아|로토무|유크시|엠라이트|아그놈|디아루가|펄기아|히드런|레지기가스|기라티나|크레세리아|피오네|마나피|다크라이|쉐이미|아르세우스|비크티니|주리비얀|샤비|샤로다|뚜꾸리|차오꿀|염무왕|수댕이|쌍검자비|대검귀|보르쥐|보르그|요테리|하데리어|바랜드|쌔비냥|레파르다스|야나프|야나키|바오프|바오키|앗차프|앗차키|몽나|몽얌나|콩둘기|유토브|켄호로우|줄뮤마|제브라이카|단굴|암트르|기가이어스|또르박쥐|맘박쥐|두더류|몰드류|다부니|으랏차|토쇠골|노보청|동챙이|두까비|두빅굴|던지미|타격귀|두르보|두르쿤|모아머|마디네|휠구|펜드라|소미안|엘풍|치릴리|드레디어|배쓰나이|깜눈크|악비르|악비아르|달막화|불비달마|마라카치|돌살이|암팰리스|곤율랭|곤율거니|심보러|데스마스|데스니칸|프로토가|늑골라|아켄|아케오스|깨봉이|더스트나|조로아|조로아크|치라미|치라치노|고디탱|고디보미|고디모아젤|유니란|듀란|란쿨루스|꼬지보리|스완나|바닐프티|바닐리치|배바닐라|사철록|바라철록|에몽가|딱정곤|슈바르고|깜놀버슬|뽀록나|탱그릴|탱탱겔|맘복치|파쪼옥|전툴라|철시드|너트령|기어르|기기어르|기기기어르|저리어|저리릴|저리더프|리그레|벰크|불켜미|램프라|샹델라|터검니|액슨도|액스라이즈|코고미|툰베어|프리지오|쪼마리|어지리더|메더|비조푸|비조도|크리만|골비람|골루그|자망칼|절각참|버프론|수리둥보|워글|벌차이|버랜지나|앤티골|아이앤트|모노두|디헤드|삼삼드래|활화르바|불카모스|코바르온|테라키온|비리디온|토네로스|볼트로스|레시라무|제크로무|랜드로스|큐레무|케르디오|메로엣타|게노세크트|도치마론|도치보구|브리가론|푸호꼬|테르나|마폭시|개구마르|개굴반장|개굴닌자|파르빗|파르토|화살꼬빈|불화살빈|파이어로|분이벌레|분떠도리|비비용|레오꼬|화염레오|플라베베|플라엣테|플라제스|메이클|고고트|판짱|부란다|트리미앙|냐스퍼|냐오닉스|단칼빙|쌍검킬|킬가르도|슈쁘|프레프티르|나룸퍼프|나루림|오케이징|칼라마네로|거북손손|거북손데스|수레기|드래캄|완철포|블로스터|목도리키텔|일레도리자드|티고라스|견고라스|아마루스|아마루르가|님피아|루차불|데덴네|멜리시|미끄메라|미끄네일|미끄래곤|클레피|나목령|대로트|호바귀|펌킨인|꽁어름|크레베이스|음뱃|음번|제르네아스|이벨타르|지가르데|디안시|후파|볼케니온|나몰빼미|빼미스로우|모크나이퍼|냐오불|냐오히트|어흥염|누리공|키요공|누리레느|콕코구리|크라파|왕큰부리|영구스|형사구스|턱지충이|전지충이|투구뿌논|오기지게|모단단게|춤추새|에블리|에리본|암멍이|루가루암|약어리|시마사리|더시마사리|머드나기|만마드|물거미|깨비물거미|짜랑랑|라란티스|자마슈|마셰이드|야도뇽|염뉴트|포곰곰|이븐곰|달콤아|달무리나|달코퀸|큐아링|하랑우탄|내던숭이|꼬시레|갑주무사|모래꿍|모래성이당|해무기|타입:널|실버디|메테노|자말라|폭거북스|토게데마루|따라큐|치갈기|할비롱|타타륜|짜랑꼬|짜랑고우|짜랑고우거|카푸꼬꼬꼭|카푸나비나|카푸브루루|카푸느지느|코스모그|코스모움|솔가레오|루나아라|텅비드|매시붕|페로코체|전수목|철화구야|종이신도|악식킹|네크로즈마|마기아나|마샤도|베베놈|아고용|차곡차곡|두파팡|제라오라|멜탄|멜메탈|흥나숭|채키몽|고릴타|염버니|래비풋|에이스번|울머기|누겔레온|인텔리레온|탐리스|요씽리스|파라꼬|파크로우|아머까오|두루지벌레|레돔벌레|이올브|훔처우|폭슬라이|꼬모카|백솜모카|우르|배우르|깨물부기|갈가부기|멍파치|펄스멍|탄동|탄차곤|석탄산|과사삭벌레|애프룡|단지래플|모래뱀|사다이사|윽우지|찌로꼬치|꼬치조|일레즌|스트린더|태우지네|다태우지네|때때무노|케오퍼스|데인차|포트데스|몸지브림|손지브림|브리무음|메롱꿍|쏘겨모|오롱털|가로막구리|나이킹|산호르곤|창파나이트|마임꽁꽁|데스판|마빌크|마휘핑|대여르|찌르성게|누니머기|모스노우|돌헨진|빙큐보|에써르|모르페코|끼리동|대왕끼리동|파치래곤|파치르돈|어래곤|어치르돈|두랄루돈|드라꼰|드래런치|드래펄트|자시안|자마젠타|무한다이노|치고마|우라오스|자루도|레지에레키|레지드래고|블리자포스|레이스포스|버드렉스|신비록|사마자르|다투곰|대쓰여너|포푸니크|장침바루|러브로스|나오하|나로테|마스카나|뜨아거|악뜨거|라우드본|꾸왁스|아꾸왁|웨이니발|맛보돈|퍼퓨돈|타랜툴라|트래피더|콩알뚜기|엑스레그|빠모|빠모트|빠르모트|두리쥐|파밀리쥐|쫀도기|바우첼|미니브|올리뇨|올리르바|시비꼬|베베솔트|스태솔트|콜로솔트|카르본|카디나르마|파라블레이즈|빈나두|찌리배리|찌리비|찌리비크|오라티프|마피티프|땃쭈르|태깅구르|그푸리|공푸리|들눈해|육파리|절벼게|캡싸이|스코빌런|구르데|베라카스|하느라기|클레스퍼트라|어리짱|벼리짱|두드리짱|바다그다|바닥트리오|떨구새|맨돌핀|돌핀맨|부르롱|부르르룸|모토마|꿈트렁|초롱순|킬라플로르|망망이|묘두기|꼬이밍고|터벅고래|우락고래|가비루사|어써러셔|싸리용|저승갓숭|토오|키키링|노고고치|대도각참|위대한엄니|우렁찬꼬리|사나운버섯|날개치는머리|땅을기는날개|모래털가죽|무쇠바퀴|무쇠보따리|무쇠손|무쇠머리|무쇠독나방|무쇠가시|드니차|드니꽁|드닐레이브|모으령|타부자고|총지엔|파오젠|딩루|위유이|고동치는달|무쇠무인|코라이돈|미라이돈|굽이치는물결|무쇠잎새|과미르|차데스|그우린차|조타구|이야후|기로치|오거폰|브리두라스|과미드라|꿰뚫는화염|날뛰는우레|무쇠암석|무쇠감투|테라파고스|복숭악동".split("|");
+    const EN_NAMES = "Bulbasaur|Ivysaur|Venusaur|Charmander|Charmeleon|Charizard|Squirtle|Wartortle|Blastoise|Caterpie|Metapod|Butterfree|Weedle|Kakuna|Beedrill|Pidgey|Pidgeotto|Pidgeot|Rattata|Raticate|Spearow|Fearow|Ekans|Arbok|Pikachu|Raichu|Sandshrew|Sandslash|Nidoran♀|Nidorina|Nidoqueen|Nidoran♂|Nidorino|Nidoking|Clefairy|Clefable|Vulpix|Ninetales|Jigglypuff|Wigglytuff|Zubat|Golbat|Oddish|Gloom|Vileplume|Paras|Parasect|Venonat|Venomoth|Diglett|Dugtrio|Meowth|Persian|Psyduck|Golduck|Mankey|Primeape|Growlithe|Arcanine|Poliwag|Poliwhirl|Poliwrath|Abra|Kadabra|Alakazam|Machop|Machoke|Machamp|Bellsprout|Weepinbell|Victreebel|Tentacool|Tentacruel|Geodude|Graveler|Golem|Ponyta|Rapidash|Slowpoke|Slowbro|Magnemite|Magneton|Farfetch'd|Doduo|Dodrio|Seel|Dewgong|Grimer|Muk|Shellder|Cloyster|Gastly|Haunter|Gengar|Onix|Drowzee|Hypno|Krabby|Kingler|Voltorb|Electrode|Exeggcute|Exeggutor|Cubone|Marowak|Hitmonlee|Hitmonchan|Lickitung|Koffing|Weezing|Rhyhorn|Rhydon|Chansey|Tangela|Kangaskhan|Horsea|Seadra|Goldeen|Seaking|Staryu|Starmie|Mr. Mime|Scyther|Jynx|Electabuzz|Magmar|Pinsir|Tauros|Magikarp|Gyarados|Lapras|Ditto|Eevee|Vaporeon|Jolteon|Flareon|Porygon|Omanyte|Omastar|Kabuto|Kabutops|Aerodactyl|Snorlax|Articuno|Zapdos|Moltres|Dratini|Dragonair|Dragonite|Mewtwo|Mew|Chikorita|Bayleef|Meganium|Cyndaquil|Quilava|Typhlosion|Totodile|Croconaw|Feraligatr|Sentret|Furret|Hoothoot|Noctowl|Ledyba|Ledian|Spinarak|Ariados|Crobat|Chinchou|Lanturn|Pichu|Cleffa|Igglybuff|Togepi|Togetic|Natu|Xatu|Mareep|Flaaffy|Ampharos|Bellossom|Marill|Azumarill|Sudowoodo|Politoed|Hoppip|Skiploom|Jumpluff|Aipom|Sunkern|Sunflora|Yanma|Wooper|Quagsire|Espeon|Umbreon|Murkrow|Slowking|Misdreavus|Unown|Wobbuffet|Girafarig|Pineco|Forretress|Dunsparce|Gligar|Steelix|Snubbull|Granbull|Qwilfish|Scizor|Shuckle|Heracross|Sneasel|Teddiursa|Ursaring|Slugma|Magcargo|Swinub|Piloswine|Corsola|Remoraid|Octillery|Delibird|Mantine|Skarmory|Houndour|Houndoom|Kingdra|Phanpy|Donphan|Porygon2|Stantler|Smeargle|Tyrogue|Hitmontop|Smoochum|Elekid|Magby|Miltank|Blissey|Raikou|Entei|Suicune|Larvitar|Pupitar|Tyranitar|Lugia|Ho-Oh|Celebi|Treecko|Grovyle|Sceptile|Torchic|Combusken|Blaziken|Mudkip|Marshtomp|Swampert|Poochyena|Mightyena|Zigzagoon|Linoone|Wurmple|Silcoon|Beautifly|Cascoon|Dustox|Lotad|Lombre|Ludicolo|Seedot|Nuzleaf|Shiftry|Taillow|Swellow|Wingull|Pelipper|Ralts|Kirlia|Gardevoir|Surskit|Masquerain|Shroomish|Breloom|Slakoth|Vigoroth|Slaking|Nincada|Ninjask|Shedinja|Whismur|Loudred|Exploud|Makuhita|Hariyama|Azurill|Nosepass|Skitty|Delcatty|Sableye|Mawile|Aron|Lairon|Aggron|Meditite|Medicham|Electrike|Manectric|Plusle|Minun|Volbeat|Illumise|Roselia|Gulpin|Swalot|Carvanha|Sharpedo|Wailmer|Wailord|Numel|Camerupt|Torkoal|Spoink|Grumpig|Spinda|Trapinch|Vibrava|Flygon|Cacnea|Cacturne|Swablu|Altaria|Zangoose|Seviper|Lunatone|Solrock|Barboach|Whiscash|Corphish|Crawdaunt|Baltoy|Claydol|Lileep|Cradily|Anorith|Armaldo|Feebas|Milotic|Castform|Kecleon|Shuppet|Banette|Duskull|Dusclops|Tropius|Chimecho|Absol|Wynaut|Snorunt|Glalie|Spheal|Sealeo|Walrein|Clamperl|Huntail|Gorebyss|Relicanth|Luvdisc|Bagon|Shelgon|Salamence|Beldum|Metang|Metagross|Regirock|Regice|Registeel|Latias|Latios|Kyogre|Groudon|Rayquaza|Jirachi|Deoxys|Turtwig|Grotle|Torterra|Chimchar|Monferno|Infernape|Piplup|Prinplup|Empoleon|Starly|Staravia|Staraptor|Bidoof|Bibarel|Kricketot|Kricketune|Shinx|Luxio|Luxray|Budew|Roserade|Cranidos|Rampardos|Shieldon|Bastiodon|Burmy|Wormadam|Mothim|Combee|Vespiquen|Pachirisu|Buizel|Floatzel|Cherubi|Cherrim|Shellos|Gastrodon|Ambipom|Drifloon|Drifblim|Buneary|Lopunny|Mismagius|Honchkrow|Glameow|Purugly|Chingling|Stunky|Skuntank|Bronzor|Bronzong|Bonsly|Mime Jr.|Happiny|Chatot|Spiritomb|Gible|Gabite|Garchomp|Munchlax|Riolu|Lucario|Hippopotas|Hippowdon|Skorupi|Drapion|Croagunk|Toxicroak|Carnivine|Finneon|Lumineon|Mantyke|Snover|Abomasnow|Weavile|Magnezone|Lickilicky|Rhyperior|Tangrowth|Electivire|Magmortar|Togekiss|Yanmega|Leafeon|Glaceon|Gliscor|Mamoswine|Porygon-Z|Gallade|Probopass|Dusknoir|Froslass|Rotom|Uxie|Mesprit|Azelf|Dialga|Palkia|Heatran|Regigigas|Giratina|Cresselia|Phione|Manaphy|Darkrai|Shaymin|Arceus|Victini|Snivy|Servine|Serperior|Tepig|Pignite|Emboar|Oshawott|Dewott|Samurott|Patrat|Watchog|Lillipup|Herdier|Stoutland|Purrloin|Liepard|Pansage|Simisage|Pansear|Simisear|Panpour|Simipour|Munna|Musharna|Pidove|Tranquill|Unfezant|Blitzle|Zebstrika|Roggenrola|Boldore|Gigalith|Woobat|Swoobat|Drilbur|Excadrill|Audino|Timburr|Gurdurr|Conkeldurr|Tympole|Palpitoad|Seismitoad|Throh|Sawk|Sewaddle|Swadloon|Leavanny|Venipede|Whirlipede|Scolipede|Cottonee|Whimsicott|Petilil|Lilligant|Basculin|Sandile|Krokorok|Krookodile|Darumaka|Darmanitan|Maractus|Dwebble|Crustle|Scraggy|Scrafty|Sigilyph|Yamask|Cofagrigus|Tirtouga|Carracosta|Archen|Archeops|Trubbish|Garbodor|Zorua|Zoroark|Minccino|Cinccino|Gothita|Gothorita|Gothitelle|Solosis|Duosion|Reuniclus|Ducklett|Swanna|Vanillite|Vanillish|Vanilluxe|Deerling|Sawsbuck|Emolga|Karrablast|Escavalier|Foongus|Amoonguss|Frillish|Jellicent|Alomomola|Joltik|Galvantula|Ferroseed|Ferrothorn|Klink|Klang|Klinklang|Tynamo|Eelektrik|Eelektross|Elgyem|Beheeyem|Litwick|Lampent|Chandelure|Axew|Fraxure|Haxorus|Cubchoo|Beartic|Cryogonal|Shelmet|Accelgor|Stunfisk|Mienfoo|Mienshao|Druddigon|Golett|Golurk|Pawniard|Bisharp|Bouffalant|Rufflet|Braviary|Vullaby|Mandibuzz|Heatmor|Durant|Deino|Zweilous|Hydreigon|Larvesta|Volcarona|Cobalion|Terrakion|Virizion|Tornadus|Thundurus|Reshiram|Zekrom|Landorus|Kyurem|Keldeo|Meloetta|Genesect|Chespin|Quilladin|Chesnaught|Fennekin|Braixen|Delphox|Froakie|Frogadier|Greninja|Bunnelby|Diggersby|Fletchling|Fletchinder|Talonflame|Scatterbug|Spewpa|Vivillon|Litleo|Pyroar|Flabébé|Floette|Florges|Skiddo|Gogoat|Pancham|Pangoro|Furfrou|Espurr|Meowstic|Honedge|Doublade|Aegislash|Spritzee|Aromatisse|Swirlix|Slurpuff|Inkay|Malamar|Binacle|Barbaracle|Skrelp|Dragalge|Clauncher|Clawitzer|Helioptile|Heliolisk|Tyrunt|Tyrantrum|Amaura|Aurorus|Sylveon|Hawlucha|Dedenne|Carbink|Goomy|Sliggoo|Goodra|Klefki|Phantump|Trevenant|Pumpkaboo|Gourgeist|Bergmite|Avalugg|Noibat|Noivern|Xerneas|Yveltal|Zygarde|Diancie|Hoopa|Volcanion|Rowlet|Dartrix|Decidueye|Litten|Torracat|Incineroar|Popplio|Brionne|Primarina|Pikipek|Trumbeak|Toucannon|Yungoos|Gumshoos|Grubbin|Charjabug|Vikavolt|Crabrawler|Crabominable|Oricorio|Cutiefly|Ribombee|Rockruff|Lycanroc|Wishiwashi|Mareanie|Toxapex|Mudbray|Mudsdale|Dewpider|Araquanid|Fomantis|Lurantis|Morelull|Shiinotic|Salandit|Salazzle|Stufful|Bewear|Bounsweet|Steenee|Tsareena|Comfey|Oranguru|Passimian|Wimpod|Golisopod|Sandygast|Palossand|Pyukumuku|Type: Null|Silvally|Minior|Komala|Turtonator|Togedemaru|Mimikyu|Bruxish|Drampa|Dhelmise|Jangmo-o|Hakamo-o|Kommo-o|Tapu Koko|Tapu Lele|Tapu Bulu|Tapu Fini|Cosmog|Cosmoem|Solgaleo|Lunala|Nihilego|Buzzwole|Pheromosa|Xurkitree|Celesteela|Kartana|Guzzlord|Necrozma|Magearna|Marshadow|Poipole|Naganadel|Stakataka|Blacephalon|Zeraora|Meltan|Melmetal|Grookey|Thwackey|Rillaboom|Scorbunny|Raboot|Cinderace|Sobble|Drizzile|Inteleon|Skwovet|Greedent|Rookidee|Corvisquire|Corviknight|Blipbug|Dottler|Orbeetle|Nickit|Thievul|Gossifleur|Eldegoss|Wooloo|Dubwool|Chewtle|Drednaw|Yamper|Boltund|Rolycoly|Carkol|Coalossal|Applin|Flapple|Appletun|Silicobra|Sandaconda|Cramorant|Arrokuda|Barraskewda|Toxel|Toxtricity|Sizzlipede|Centiskorch|Clobbopus|Grapploct|Sinistea|Polteageist|Hatenna|Hattrem|Hatterene|Impidimp|Morgrem|Grimmsnarl|Obstagoon|Perrserker|Cursola|Sirfetch'd|Mr. Rime|Runerigus|Milcery|Alcremie|Falinks|Pincurchin|Snom|Frosmoth|Stonjourner|Eiscue|Indeedee|Morpeko|Cufant|Copperajah|Dracozolt|Arctozolt|Dracovish|Arctovish|Duraludon|Dreepy|Drakloak|Dragapult|Zacian|Zamazenta|Eternatus|Kubfu|Urshifu|Zarude|Regieleki|Regidrago|Glastrier|Spectrier|Calyrex|Wyrdeer|Kleavor|Ursaluna|Basculegion|Sneasler|Overqwil|Enamorus|Sprigatito|Floragato|Meowscarada|Fuecoco|Crocalor|Skeledirge|Quaxly|Quaxwell|Quaquaval|Lechonk|Oinkologne|Tarountula|Spidops|Nymble|Lokix|Pawmi|Pawmo|Pawmot|Tandemaus|Maushold|Fidough|Dachsbun|Smoliv|Dolliv|Arboliva|Squawkabilly|Nacli|Naclstack|Garganacl|Charcadet|Armarouge|Ceruledge|Tadbulb|Bellibolt|Wattrel|Kilowattrel|Maschiff|Mabosstiff|Shroodle|Grafaiai|Bramblin|Brambleghast|Toedscool|Toedscruel|Klawf|Capsakid|Scovillain|Rellor|Rabsca|Flittle|Espathra|Tinkatink|Tinkatuff|Tinkaton|Wiglett|Wugtrio|Bombirdier|Finizen|Palafin|Varoom|Revavroom|Cyclizar|Orthworm|Glimmet|Glimmora|Greavard|Houndstone|Flamigo|Cetoddle|Cetitan|Veluza|Dondozo|Tatsugiri|Annihilape|Clodsire|Farigiraf|Dudunsparce|Kingambit|Great Tusk|Scream Tail|Brute Bonnet|Flutter Mane|Slither Wing|Sandy Shocks|Iron Treads|Iron Bundle|Iron Hands|Iron Jugulis|Iron Moth|Iron Thorns|Frigibax|Arctibax|Baxcalibur|Gimmighoul|Gholdengo|Wo-Chien|Chien-Pao|Ting-Lu|Chi-Yu|Roaring Moon|Iron Valiant|Koraidon|Miraidon|Walking Wake|Iron Leaves|Dipplin|Poltchageist|Sinistcha|Okidogi|Munkidori|Fezandipiti|Ogerpon|Archaludon|Hydrapple|Gouging Fire|Raging Bolt|Iron Boulder|Iron Crown|Terapagos|Pecharunt".split("|");
+    // 기본 모습과 타입이 다른 메가·리전폼
+    const FORM_TYPES = {"6:mega-x": "bo", "127:mega": "lj", "130:mega": "cp", "150:mega-x": "kg", "181:mega": "do", "306:mega": "q", "254:mega": "eo", "334:mega": "or", "531:mega": "ar", "383:primal": "ib", "428:mega": "ag", "19:alola": "pa", "20:alola": "pa", "26:alola": "dk", "27:alola": "fq", "28:alola": "fq", "37:alola": "f", "38:alola": "fr", "50:alola": "iq", "51:alola": "iq", "52:alola": "p", "53:alola": "p", "74:alola": "md", "75:alola": "md", "76:alola": "md", "88:alola": "hp", "89:alola": "hp", "103:alola": "eo", "105:alola": "bn", "52:galar": "q", "77:galar": "k", "78:galar": "kr", "79:galar": "k", "80:galar": "hk", "83:galar": "g", "110:galar": "hr", "122:galar": "fk", "144:galar": "kj", "145:galar": "gj", "146:galar": "pj", "199:galar": "hk", "222:galar": "n", "263:galar": "pa", "264:galar": "pa", "554:galar": "f", "562:galar": "in", "618:galar": "iq", "58:hisui": "bm", "59:hisui": "bm", "100:hisui": "de", "101:hisui": "de", "157:hisui": "bn", "211:hisui": "ph", "215:hisui": "gh", "503:hisui": "cp", "549:hisui": "eg", "570:hisui": "an", "571:hisui": "an", "628:hisui": "kj", "705:hisui": "qo", "706:hisui": "qo", "713:hisui": "fm", "724:hisui": "eg", "36:mega": "rj", "154:mega": "er", "160:mega": "co", "689:mega": "mg", "358:mega": "kq", "398:mega": "gj", "768:mega": "lq"};
     const COUNTERS = [
       {id:150,name:"뮤츠",types:["psychic"],p:98},{id:384,name:"레쿠쟈",types:["dragon","flying"],p:97},
       {id:383,name:"그란돈",types:["ground"],p:95},{id:382,name:"가이오가",types:["water"],p:94},
@@ -601,8 +604,8 @@
     const getGen = id => (GENS.find(([,s,e]) => id>=s && id<=e) || [1])[0];
     const imgUrl = (id, sh=false) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${sh?"shiny/":""}${id}.png`;
     const cryUrl = id => `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${id}.ogg`;
-    const getName = id => meta[id]?.ko || SEED_NAMES[id] || `포켓몬 #${id}`;
-    const getTypes = id => meta[id]?.types || SEED_TYPES[id] || [];
+    const getName = id => KO_NAMES[id-1] || `포켓몬 #${id}`;
+    const getTypes = id => (meta[id]?.types?.length ? meta[id].types : baseTypes(id));
     const getProf = (k=state.activeProfile) => (state.profiles[k] = state.profiles[k] || {});
     const getRec = (id, k=state.activeProfile) => {
       const p = getProf(k);
@@ -611,6 +614,14 @@
       return p[id];
     };
     const isOwned = r => Boolean(r && (r.normal || r.shiny || r.shadow || r.lucky || (r.instances && r.instances.length > 0)));
+    // 개체에 체크한 ✨·그림자까지 포함한 판정
+    const hasInst = (r, f) => Boolean((f==="shiny" || f==="shadow") && r?.instances?.some(x => x[f]));
+    const has = (r, f) => Boolean(r?.[f]) || hasInst(r, f);
+    const toggleFlag = (r, f) => {
+      if (!hasInst(r, f)) { r[f] = !r[f]; return; }
+      r[f] = false;
+      toast(`개체에 ${f==="shiny"?"✨":"그림자"}가 체크되어 있어요. 상세 창의 개체 목록에서 바꿔 주세요.`);
+    };
     const badge = en => {
       const t = TMAP[en]; if (!t) return "";
       return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:${t.bg};color:${t.dark?"#1e293b":"#fff"}">${t.ko}</span>`;
@@ -621,9 +632,9 @@
         let v = 1;
         types.forEach(d => {
           const c = CHART[d]; if (!c) return;
-          if (c.w.includes(a.en)) v *= 2; else if (c.r.includes(a.en)) v *= 0.5; else if (c.i.includes(a.en)) v *= 0;
+          if (c.w.includes(a.en)) v *= 1.6; else if (c.r.includes(a.en)) v *= 0.625; else if (c.i.includes(a.en)) v *= 0.390625;
         });
-        m[a.en] = v;
+        m[a.en] = Math.round(v*1000)/1000; // 포켓몬고 배율: 2.56 / 1.6 / 1 / 0.625 / 0.391 / 0.244
       });
       return m;
     };
@@ -641,13 +652,142 @@
       $("confirmModal").classList.remove("hidden");
     };
 
+    // ===== 가족 공유: 포켓몬 한 마리 단위로 "가장 최근 수정"을 남기는 동기화 =====
+    const T_KEY = "tt_pokebox_times_v1";
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const FLAGS = ["normal","shiny","shadow","lucky","favorite","evolved"];
+    const cleanStar = v => /^[0-4]$/.test(String(v ?? "")) ? String(v) : "";
+    const cleanNum = v => Math.max(0, Number(v) || 0);
+    // 기록을 작은 문자열로 압축 (빈 기록은 "")
+    const packRec = r => {
+      if (!r) return "";
+      const f = FLAGS.reduce((n, k, i) => n | (r[k] ? 1 << i : 0), 0);
+      const ins = (Array.isArray(r.instances) ? r.instances : []).map(x => [cleanNum(x.cp), cleanStar(x.star), (x.shiny?1:0)|(x.shadow?2:0), String(x.memo || "")]);
+      const a = [f, cleanNum(r.cp), cleanStar(r.star), cleanNum(r.power), ins];
+      return (f || a[1] || a[2] !== "" || a[3] || ins.length) ? JSON.stringify(a) : "";
+    };
+    const applyPack = (k, id, str) => {
+      const [f, cp, star, power, ins] = str ? JSON.parse(str) : [0, 0, "", 0, []];
+      const r = getRec(id, k);
+      FLAGS.forEach((n, i) => { r[n] = Boolean(f & (1 << i)); });
+      r.cp = cleanNum(cp); r.star = cleanStar(star); r.power = cleanNum(power);
+      r.instances = (Array.isArray(ins) ? ins : []).map(x => ({ cp: cleanNum(x[0]), star: cleanStar(x[1]), shiny: Boolean(x[2] & 1), shadow: Boolean(x[2] & 2), memo: String(x[3] || "") }));
+    };
+    // 수정 시각이 같은(업데이트 전부터 있던) 기록은 어느 쪽도 지우지 않고 합침
+    const unionPack = (a, b) => {
+      if (!a || !b) return a || b;
+      const x = JSON.parse(a), y = JSON.parse(b), jx = JSON.stringify(x[4]), jy = JSON.stringify(y[4]);
+      const useX = x[4].length !== y[4].length ? x[4].length > y[4].length : jx >= jy;
+      return JSON.stringify([x[0] | y[0], Math.max(x[1], y[1]), x[2] > y[2] ? x[2] : y[2], Math.max(x[3], y[3]), useX ? x[4] : y[4]]);
+    };
+    const times = load(T_KEY, {}), lastPack = {};
+    PROFILE_ORDER.forEach(k => {
+      times[k] = times[k] || {}; lastPack[k] = {};
+      Object.entries(getProf(k)).forEach(([id, r]) => {
+        const str = packRec(r);
+        if (str) { lastPack[k][id] = str; times[k][id] = times[k][id] || 1; }
+      });
+    });
+    // ===== 도감 주인: "" 미설정(제한 없음) / "all" 공용 / "none" 주인 자리를 넘겨줌 / 프로필 키 =====
+    const O_KEY = "tt_pokebox_owner_v1";
+    let owner = load(O_KEY, { who: "", at: 0 });
+    const canEdit = (k = state.activeProfile) => !owner.who || owner.who === "all" || owner.who === k;
+    const denyEdit = () => toast(`${PROFILE_LABELS[state.activeProfile]} 도감은 보기만 할 수 있어요.`);
+    const EDIT_SEL = "[data-q],[data-idel],[data-ish],[data-isd],#btnDetailFavorite,#btnCatchNormal,#btnCatchShiny,#btnCatchShadow,#btnCatchLucky,#btnDetailPowerDown,#btnDetailPowerUp,#btnDetailEvolved,#btnAddInst,#btnBulkOn,#btnBulkOff,#btnResetProfile";
+    document.addEventListener("click", e => {
+      if (canEdit() || !e.target.closest?.(EDIT_SEL)) return;
+      e.preventDefault(); e.stopImmediatePropagation(); denyEdit();
+    }, true);
+    function applyEditLock() {
+      const lock = !canEdit();
+      document.body.classList.toggle("view-only", lock);
+      $("viewOnlyBar").classList.toggle("hidden", !lock);
+      $("viewOnlyBar").textContent = lock ? `👀 ${PROFILE_LABELS[state.activeProfile]} 도감은 보기만 할 수 있어요.${PROFILE_LABELS[owner.who] ? ` 이 기기는 ${PROFILE_LABELS[owner.who]} 도감만 수정해요.` : " 가족 공유 설정에서 도감 주인을 다시 골라 주세요."}` : "";
+      document.querySelectorAll(EDIT_SEL).forEach(b => { if (b.closest("#detailModal, #parentModal")) b.classList.add("edit-ctl"); });
+      $("detailModal").querySelectorAll("#detailCpInput,#detailStarSelect,[data-icp],[data-istar],[data-imemo]").forEach(x => { x.disabled = lock; });
+    }
+    function setOwner(who, at = Date.now()) {
+      owner = { who, at };
+      localStorage.setItem(O_KEY, JSON.stringify(owner));
+      if (PROFILE_LABELS[who]) { state.activeProfile = who; localStorage.setItem(S_KEY, JSON.stringify(state)); }
+      updateHeader(); renderDex();
+      if (tab === "compare") renderCompare();
+      if (!$("detailModal").classList.contains("hidden")) renderDetail();
+    }
+
+    function stampChanges() {
+      const now = Date.now(); let changed = false;
+      PROFILE_ORDER.forEach(k => {
+        const p = getProf(k), old = lastPack[k];
+        new Set([...Object.keys(p), ...Object.keys(old)]).forEach(id => {
+          const str = packRec(p[id]);
+          if (str === (old[id] || "")) return;
+          if (!canEdit(k)) { applyPack(k, id, old[id] || ""); return; } // 내 도감이 아니면 되돌림
+          if (str) old[id] = str; else delete old[id];
+          times[k][id] = Math.max(now, (times[k][id] || 0) + 1);
+          changed = true;
+        });
+      });
+      if (changed) localStorage.setItem(T_KEY, JSON.stringify(times));
+      return changed;
+    }
+    let mergeQueue = [], mergeTimer = null;
+    const isEditingDetail = () => {
+      const a = document.activeElement;
+      return Boolean(a && !$("detailModal").classList.contains("hidden") && $("detailModal").contains(a) && a.matches("select, input:not([type=checkbox])"));
+    };
+    function runMerge() {
+      clearTimeout(mergeTimer);
+      if (isEditingDetail()) { mergeTimer = setTimeout(runMerge, 1000); return; } // 입력 중에는 기다림
+      let changed = false;
+      mergeQueue.splice(0).forEach(dex => PROFILE_ORDER.forEach(k => {
+        let d; try { d = JSON.parse(dex[k] || "{}"); } catch { return; }
+        Object.entries(d || {}).forEach(([id, v]) => {
+          try {
+            if (!/^\d+$/.test(id) || +id < 1 || +id > TOTAL) return;
+            const t = Number(v[0]) || 0, mine = lastPack[k][id] || "", myT = times[k][id] || 0;
+            let str = v[1] ? JSON.stringify(v[1]) : "";
+            if (t <= 0 || t < myT || (t === myT && str === mine)) return;
+            if (t === myT) str = unionPack(mine, str);
+            applyPack(k, id, str);
+            str = packRec(getProf(k)[id]);
+            if (str) lastPack[k][id] = str; else delete lastPack[k][id];
+            times[k][id] = t; changed = true;
+          } catch {}
+        });
+      }));
+      if (changed) {
+        localStorage.setItem(S_KEY, JSON.stringify(state));
+        localStorage.setItem(T_KEY, JSON.stringify(times));
+        updateHeader();
+        if (tab === "dex") renderDex();
+        if (tab === "compare") renderCompare();
+        if (!$("detailModal").classList.contains("hidden")) renderDetail();
+      }
+      window.TTDex.onMerged?.();
+    }
+    window.TTDex = {
+      merge(dex) { if (dex && typeof dex === "object") { mergeQueue.push(dex); runMerge(); } },
+      exportAll: () => Object.fromEntries(PROFILE_ORDER.map(k => [k, JSON.stringify(Object.fromEntries(
+        Object.entries(times[k]).map(([id, t]) => [id, [t, lastPack[k][id] ? JSON.parse(lastPack[k][id]) : 0]])))])),
+      getOwner: () => owner,
+      setOwner,
+      labels: PROFILE_LABELS,
+      confirm: askConfirm,
+      counts: () => PROFILE_ORDER.map(k => {
+        const rs = Object.values(getProf(k));
+        return { key: k, label: PROFILE_LABELS[k], owned: rs.filter(isOwned).length, shiny: rs.filter(r => has(r,"shiny")).length };
+      })
+    };
+
     function save(sync=true) {
+      const changed = stampChanges();
       localStorage.setItem(S_KEY, JSON.stringify(state));
       updateHeader();
-      if (sync && window.TTFamilySync) {
+      if ((sync || changed) && window.TTFamilySync) {
         const p = getProf(), caught = [], shiny = [];
-        Object.entries(p).forEach(([id, r]) => { if (isOwned(r)) caught.push(+id); if (r.shiny) shiny.push(+id); });
-        window.TTFamilySync.scheduleMemberSync({ nickname: PROFILE_LABELS[state.activeProfile], caught, shiny });
+        Object.entries(p).forEach(([id, r]) => { if (isOwned(r)) caught.push(+id); if (has(r,"shiny")) shiny.push(+id); });
+        window.TTFamilySync.scheduleMemberSync({ caught, shiny });
       }
     }
 
@@ -669,84 +809,159 @@
       return meta[id] || { ko: getName(id), types: getTypes(id) };
     }
 
-    async function loadDailyRaids() {
-      try {
-        const res = await fetch("./data/raids.json?t=" + Date.now());
-        if (!res.ok) return;
-        const raw = await res.json();
-        if (!Array.isArray(raw) || !raw.length) return;
+    // ===== 레이드·이벤트 일정 자동 갱신 (LeekDuck.com 데이터, ScrapedDuck 제공) =====
+    const SCHED_URL = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/";
+    const SCHED_KEY = "tt_pokebox_schedule_v1";
+    const DAY = 86400000, SCHED_TTL = 30 * 60000, LOOKAHEAD = 60 * DAY;
+    let sched = load(SCHED_KEY, { raidsAt: 0, eventsAt: 0, raids: [], events: [] });
+    let schedLoading = false, schedFailed = false, schedTriedAt = 0;
 
-        const mapped = raw.map(r => {
-          const m = (r.img || "").match(/\/(\d+)(?:[-_.]|\.png)/);
-          const id = m ? +m[1] : 0;
-          const tierRaw = String(r.tier || "").toLowerCase();
-          const rawName = String(r.name || "");
-          const isMega = tierRaw.includes("mega") || /^mega\s+/i.test(rawName);
-          const isShadow = tierRaw.includes("shadow") || /^shadow\s+/i.test(rawName);
-          const tier = isMega ? "mega" : isShadow ? "shadow" : "legendary";
+    const WEATHER_KO = { sunny:"맑음", clear:"맑음", rainy:"비", "partly cloudy":"보통", cloudy:"흐림", windy:"강풍", snow:"눈", fog:"안개" };
+    const EVENT_KIND = {
+      "pokemon-spotlight-hour":"🔦 스포트라이트 아워", "raid-hour":"🔥 레이드 아워", "raid-day":"🔥 레이드 데이", "raid-weekend":"🔥 레이드 주말", "elite-raids":"🔥 엘리트 레이드",
+      "community-day":"👥 커뮤니티 데이", "max-mondays":"💥 맥스 먼데이", "max-battles":"💥 맥스배틀", "go-battle-league":"🏆 GO배틀리그", "go-pass":"🎫 GO패스", "season":"🗓️ 시즌",
+      "timed-research":"🔍 리서치", "research":"🔍 리서치", "special-research":"🔍 리서치", "limited-research":"🔍 리서치", "pokemon-go-tour":"🌏 GO Tour", "pokemon-go-fest":"🌏 GO Fest", "team-go-rocket":"🚀 로켓단", "go-rocket-takeover":"🚀 로켓단"
+    };
+    const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const EN_ID = Object.fromEntries(EN_NAMES.map((n, i) => [n, i + 1]));
+    const EN_RE = new RegExp("(?<![A-Za-z])(" + [...EN_NAMES].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![A-Za-z])", "g");
+    const fixQuote = v => String(v ?? "").replace(/[’‘]/g, "'");
+    const PHRASES = [
+      [/\[Makeup\]\s*/g,"[보충] "], [/Super Mega Raid Day/g,"슈퍼 메가 레이드 데이"], [/Raid Day/g,"레이드 데이"], [/Raid Hour/g,"레이드 아워"], [/Spotlight Hour/g,"스포트라이트 아워"],
+      [/Community Day Classic/g,"커뮤니티 데이 클래식"], [/Community Day/g,"커뮤니티 데이"], [/(.+) during Max Monday/g,"맥스 먼데이: $1"], [/Max Battle Day/g,"맥스배틀 데이"],
+      [/Gigantamax/g,"거다이맥스"], [/Dynamax/g,"다이맥스"], [/GO Pass/g,"GO패스"], [/Timed Research/g,"시간제한 리서치"], [/Special Research/g,"스페셜 리서치"],
+      [/Great League/g,"슈퍼리그"], [/Ultra League/g,"하이퍼리그"], [/Master League/g,"마스터리그"], [/: Mega Edition/g," 메가 에디션"], [/: (슈퍼리그|하이퍼리그|마스터리그) Edition/g," ($1)"], [/ Cup\b/g," 컵"],
+      [/New Year's/g,"새해"], [/Pokémon GO/g,"포켓몬 GO"], [/\bPokémon\b/g,"포켓몬"], [/Kaohsiung/g,"가오슝(현장)"], [/Los Angeles/g,"로스앤젤레스(현장)"], [/\bGlobal\b/g,"전 세계"],
+      [/\(Therian Formes?\)|\(Therian\)/g,"(영물폼)"], [/\(Incarnate Formes?\)|\(Incarnate\)/g,"(화신폼)"], [/\(Origin Formes?\)|\(Origin\)/g,"(오리진폼)"],
+      [/\bMega (?=[A-Z가-힣])/g,"메가 "], [/\bShadow (?=[A-Z가-힣])/g,"그림자 "], [/\bPrimal (?=[A-Z가-힣])/g,"원시 "], [/\bAlolan /g,"알로라 "], [/\bGalarian /g,"가라르 "], [/\bHisuian /g,"히스이 "], [/\bPaldean /g,"팔데아 "]
+    ];
+    const koTitle = v => {
+      let t = fixQuote(v).replace(EN_RE, n => "\u0001" + KO_NAMES[EN_ID[n]-1] + "\u0002");
+      t = t.replace(/\u0002( \([^)]*\))?,? and /g, "\u0002$1, ").replace(/\u0002( \([^)]*\))?, (?=(Mega |Shadow )?\u0001)/g, "\u0002$1·").replace(/[\u0001\u0002]/g, "");
+      PHRASES.forEach(([a, b]) => { t = t.replace(a, b); });
+      MONTHS.forEach((m, i) => { t = t.replace(new RegExp(`\\b${m} (\\d{1,2}), \\d{4}`, "g"), `${i+1}월 $1일`).replace(new RegExp(`\\b${m}\\b`, "g"), `${i+1}월`); });
+      return t.replace(/,? and /g, ", ").trim();
+    };
+    const koBonus = v => {
+      const t = fixQuote(v), m = t.match(/^([\d.]+)\s*[x×]\s*(Catch|Hatch|Transfer|Evolution)?\s*(XP|Candy|Stardust)/i);
+      if (m) return `${({catch:"포획 ",hatch:"부화 ",transfer:"박사에게 보낼 때 ",evolution:"진화 "})[(m[2]||"").toLowerCase()]||""}${({xp:"XP",candy:"사탕",stardust:"별의모래"})[m[3].toLowerCase()]} ${m[1]}배`;
+      const h = t.match(/^(\d+)-hour (Incense|Lure)/i);
+      if (h) return `${/inc/i.test(h[2])?"향로":"루어모듈"} ${h[1]}시간`;
+      return /Increased Spawns/i.test(t) ? "출현 증가" : "";
+    };
+    // 시각 끝에 Z가 없으면 현지(휴대폰) 시각, 있으면 세계 표준시 → 휴대폰 시각으로 변환
+    const toTime = v => { const n = v ? new Date(v).getTime() : NaN; return Number.isFinite(n) ? n : 0; };
+    const fmtDay = n => { const d = new Date(n); return `${d.getMonth()+1}/${d.getDate()}(${"일월화수목금토"[d.getDay()]})`; };
+    const fmtHm = n => { const d = new Date(n); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+    const fmtRange = (a, b) => !a ? `${fmtDay(b)} ${fmtHm(b)}까지` : !b ? `${fmtDay(a)} ${fmtHm(a)}부터` : fmtDay(a) === fmtDay(b) ? `${fmtDay(a)} ${fmtHm(a)}~${fmtHm(b)}` : `${fmtDay(a)} ${fmtHm(a)} ~ ${fmtDay(b)} ${fmtHm(b)}`;
+    const safeImg = u => /^https:\/\/(cdn\.)?leekduck\.com\//.test(u || "") ? u : "";
 
-          const baseKo = (id && (meta[id]?.ko || SEED_NAMES[id])) || rawName.replace(/^(mega|shadow)\s+/i, "");
-          const prefix = isMega ? "메가 " : isShadow ? "그림자 " : "";
-
-          return {
-            id,
-            rawName,
-            isMega,
-            isShadow,
-            name: id ? (prefix + baseKo) : (rawName || "레이드 보스"),
-            tier,
-            status: "active",
-            date: "자동 갱신",
-            types: (r.types || []).map(t => String(t.name || t).toLowerCase()).filter(t => TMAP[t])
-          };
-        }).filter(x => x.id > 0);
-
-        if (!mapped.length) return;
-
-        RAID_BOSSES.length = 0;
-        RAID_BOSSES.push(...mapped);
-        if (tab === "raid" && raidSub === "boss") renderRaid();
-
-        const missing = [...new Set(mapped.filter(x => !meta[x.id]?.ko).map(x => x.id))];
-        if (missing.length) {
-          await Promise.all(missing.map(id => fetchMeta(id)));
-          RAID_BOSSES.forEach(b => {
-            const ko = meta[b.id]?.ko || SEED_NAMES[b.id];
-            if (ko) {
-              const prefix = b.isMega ? "메가 " : b.isShadow ? "그림자 " : "";
-              b.name = prefix + ko;
-            }
-            if ((!b.types || !b.types.length) && meta[b.id]?.types?.length) {
-              b.types = meta[b.id].types;
-            }
-          });
-          if (tab === "raid" && raidSub === "boss") renderRaid();
-        }
-      } catch {}
+    // 영어 이름 + 이미지 주소 → 도감 번호, 모습, 한글 이름
+    function parseMon(rawName, image, forced = "") {
+      const name = fixQuote(rawName), img = String(image || "");
+      const m = img.match(/\/pm(\d+)\./) || img.match(/pokemon_icon_(?:pm)?0*(\d+)[_.]/) || img.match(/\/(\d+)\.png/);
+      const found = name.match(EN_RE);
+      const id = m ? +m[1] : found ? EN_ID[found[found.length-1]] : 0;
+      if (!id || id > TOTAL) return null;
+      const mg = name.match(/\bMega\b.*?(?:\b([XYZ]))?$/);
+      const form = mg || forced === "mega" ? "mega" + (mg?.[1] ? "-" + mg[1].toLowerCase() : "") : /Primal/.test(name) ? "primal" : /Galarian/.test(name) ? "galar" : /Alolan/.test(name) ? "alola" : /Hisuian/.test(name) ? "hisui" : /Therian/.test(name) ? "therian" : /Origin/.test(name) ? "origin" : "";
+      const shadow = /\bShadow\b/.test(name) || forced === "shadow";
+      const pre = (shadow ? "그림자 " : "") + ({ primal:"원시 ", galar:"가라르 ", alola:"알로라 ", hisui:"히스이 " }[form] || (form.startsWith("mega") ? "메가 " : ""));
+      const post = (form.startsWith("mega-") ? " " + form.slice(5).toUpperCase() : "") + (form==="therian" ? " (영물폼)" : form==="origin" ? " (오리진폼)" : "") + (/\.c[A-Z]/.test(img) ? " (코스튬)" : "");
+      const ft = FORM_TYPES[`${id}:${form}`];
+      return { id, form, shadow, name: pre + KO_NAMES[id-1] + post, types: ft ? [...ft].map(c => TYPES[c.charCodeAt(0)-97].en) : baseTypes(id) };
     }
 
-    async function loadWeeklyEvents() {
+    // 레이드 일정 이벤트에서 등장 보스 뽑기
+    function bossesOfEvent(e) {
+      const title = fixQuote(e.name), forced = /\bShadow\b/.test(title) ? "shadow" : /\bMega\b/.test(title) ? "mega" : "";
+      const star = +(title.match(/(\d)-star/i)?.[1] || (forced === "mega" ? 0 : 5));
+      const rb = e.extraData?.raidbattles, form = title.match(/\((Therian|Origin|Incarnate)/)?.[1];
+      let list = (Array.isArray(rb?.bosses) ? rb.bosses : []).map(b => [b.name, b.image, b.canBeShiny]);
+      if (!list.length) list = [...new Set(title.match(EN_RE) || [])].map(n => [n + (form ? ` (${form})` : ""), "", (rb?.shinies || []).some(x => fixQuote(x.name).includes(n))]);
+      return list.map(([n, img, shiny]) => {
+        const p = parseMon(n, img, forced);
+        return p && { ...p, tier: forced || (star >= 5 ? "legendary" : "low"), star, img: safeImg(img), shiny: Boolean(shiny), sure: false };
+      }).filter(Boolean);
+    }
+
+    // 저장된 원본 데이터로 "지금 기준" 목록을 다시 계산 (끝난 일정은 빠짐)
+    function buildSchedule() {
+      const now = Date.now(), key = b => `${b.tier}:${b.id}:${b.form}`;
+      const evs = sched.events.map(e => ({ e, a: toTime(e.start), b: toTime(e.end) })).filter(x => x.a || x.b);
+      const slots = evs.filter(x => ["raid-battles","raid-day","raid-weekend","elite-raids"].includes(x.e.eventType)).flatMap(x => bossesOfEvent(x.e).map(b => ({ ...b, a: x.a, b: x.b })));
+      const isOn = x => x.a <= now && (!x.b || x.b > now), out = [], seen = new Set();
+      sched.raids.forEach(r => {
+        const tierRaw = String(r.tier || ""), isMega = /mega/i.test(tierRaw), isShadow = /shadow/i.test(tierRaw + r.name);
+        const p = parseMon(r.name, r.image || r.img, isMega ? "mega" : isShadow ? "shadow" : "");
+        if (!p) return;
+        const star = +(tierRaw.match(/[1-6]/)?.[0] || 0);
+        const tier = p.form.startsWith("mega") ? "mega" : p.shadow ? "shadow" : (star >= 5 || /legend|elite|ultra/i.test(tierRaw)) ? "legendary" : "low";
+        const b = { ...p, tier, star }, same = slots.filter(x => key(x) === key(b)), on = same.find(isOn);
+        if (same.length && !on && same.every(x => x.b && x.b <= now)) return; // 이미 끝난 보스
+        const types = (r.types || []).map(t => String(t.name || t).toLowerCase()).filter(t => TMAP[t]);
+        const n = r.combatPower?.normal, w = r.combatPower?.boosted, c = v => Number(v).toLocaleString();
+        seen.add(key(b) + p.name);
+        if (on) seen.add(key(b));
+        out.push({ ...b, types: types.length ? types : p.types, status: "active", date: on?.b ? fmtRange(0, on.b) : "현재 등장", end: on?.b || 0, img: safeImg(r.image || r.img), shiny: Boolean(r.canBeShiny), sure: true,
+          cp: n?.max ? { cp: `${c(n.min)} ~ ${c(n.max)}`, cp100: c(n.max), cpShadow: "", boostShadow: "", ...(w?.max ? { boost: `${c(w.min)} ~ ${c(w.max)}`, boost100: c(w.max) } : {}) } : null,
+          weathers: (r.boostedWeather || []).map(x => WEATHER_KO[String(x.name).toLowerCase()]).filter(Boolean) });
+      });
+      slots.filter(x => x.b > now && x.a < now + LOOKAHEAD).sort((x, y) => x.a - y.a).forEach(x => {
+        const on = isOn(x), k = key(x);
+        if (on && seen.has(k)) return;
+        if (on) seen.add(k);
+        out.push({ ...x, status: on ? "active" : "upcoming", date: on ? fmtRange(0, x.b) : fmtRange(x.a, x.b) });
+      });
+      const rank = { legendary: 0, mega: 1, shadow: 2, low: 3 };
+      const act = out.filter(b => b.status === "active").sort((x, y) => rank[x.tier] - rank[y.tier] || y.star - x.star);
+      RAID_BOSSES.length = 0;
+      RAID_BOSSES.push(...act, ...out.filter(b => b.status === "upcoming"));
+
+      const items = evs.filter(x => x.e.eventType !== "raid-battles" && (!x.b || x.b > now) && (x.a || now) < now + LOOKAHEAD).map(x => {
+        const sp = x.e.extraData?.spotlight, cd = x.e.extraData?.communityday;
+        const desc = sp ? koBonus(sp.bonus) : cd ? (cd.bonuses || []).map(b => koBonus(b.text)).filter(Boolean).join(" · ") : "";
+        return { a: x.a, b: x.b, active: x.a <= now, long: x.a <= now && x.b - x.a > 25 * DAY, kind: EVENT_KIND[x.e.eventType] || "🎉 이벤트", title: koTitle(x.e.name), date: fmtRange(x.a, x.b), desc, link: /^https:\/\/(www\.)?leekduck\.com\//.test(x.e.link || "") ? x.e.link : "" };
+      }).filter(x => x.title);
+      WEEKLY.length = 0;
+      [["🟢 지금 진행 중", items.filter(x => x.active && !x.long).sort((x, y) => x.b - y.b)],
+       ["⏰ 7일 안에 시작", items.filter(x => !x.active && x.a < now + 7 * DAY).sort((x, y) => x.a - y.a)],
+       ["📆 그 이후", items.filter(x => x.a >= now + 7 * DAY).sort((x, y) => x.a - y.a)],
+       ["🗓️ 오래 진행되는 일정", items.filter(x => x.long).sort((x, y) => x.b - y.b)]
+      ].forEach(([head, l]) => { if (l.length) WEEKLY.push({ head }, ...l); });
+    }
+
+    const emptySchedule = msg => {
+      const has = raidSub === "weekly" ? sched.events.length : sched.raids.length || sched.events.length;
+      return `<div class="md:col-span-2 bg-white rounded-xl border p-6 text-center text-xs font-bold text-slate-500">${has ? msg : schedLoading ? "일정을 불러오는 중이에요…" : "일정을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침을 눌러 주세요."}</div>`;
+    };
+    function renderScheduleInfo() {
+      const at = raidSub === "weekly" ? sched.eventsAt : sched.raidsAt;
+      const when = at ? `마지막 갱신 ${fmtDay(at)} ${fmtHm(at)}` : "아직 받은 일정 없음";
+      $("scheduleInfo").innerHTML = `<span>${schedFailed && at ? `<b class="text-rose-600">⚠️ 새 일정을 못 받아 저장된 일정을 보여줘요.</b> ` : ""}${when} · 출처 <a href="https://leekduck.com" target="_blank" rel="noopener" class="underline">LeekDuck</a>, <a href="https://github.com/bigfoott/ScrapedDuck" target="_blank" rel="noopener" class="underline">ScrapedDuck</a></span>
+        <button type="button" id="btnSchedReload" class="btn-tap shrink-0 px-2 py-1 rounded-lg border border-orange-200 bg-white text-orange-700 font-bold">${schedLoading ? "받는 중…" : "🔄 새로고침"}</button>`;
+      $("btnSchedReload").onclick = () => loadSchedule(true);
+    }
+    async function fetchList(file) {
+      const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 12000);
       try {
-        const res = await fetch("./data/events.json?t=" + Date.now());
-        if (!res.ok) return;
-        const raw = await res.json();
-        const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.events) ? raw.events : []);
-        if (!list.length) return;
-
-        const mapped = list
-          .map(e => ({
-            title: String(e.title || e.name || "").trim(),
-            date: String(e.date || e.schedule || e.period || "자동 갱신").trim(),
-            desc: String(e.desc || e.description || e.summary || "").trim()
-          }))
-          .filter(e => e.title);
-
-        if (!mapped.length) return;
-
-        WEEKLY.length = 0;
-        WEEKLY.push(...mapped);
-        if (tab === "raid" && raidSub === "weekly") renderRaid();
-      } catch {}
+        const res = await fetch(SCHED_URL + file, { signal: ac.signal, cache: "no-cache" });
+        const list = res.ok ? await res.json() : null;
+        return Array.isArray(list) && list.length ? list : null;
+      } catch { return null; } finally { clearTimeout(timer); }
+    }
+    async function loadSchedule(force = false) {
+      const now = Date.now();
+      if (schedLoading || (!force && (now - Math.min(sched.raidsAt, sched.eventsAt) < SCHED_TTL || now - schedTriedAt < 60000))) return;
+      schedLoading = true; schedTriedAt = now;
+      if (tab === "raid") renderRaid();
+      const [raids, events] = await Promise.all([fetchList("raids.min.json"), fetchList("events.min.json")]);
+      if (raids) { sched.raids = raids; sched.raidsAt = Date.now(); }
+      if (events) { sched.events = events; sched.eventsAt = Date.now(); }
+      schedFailed = !raids || !events; schedLoading = false;
+      if (raids || events) { try { localStorage.setItem(SCHED_KEY, JSON.stringify(sched)); } catch {} }
+      if (tab === "raid") renderRaid();
+      if (force) toast(schedFailed ? "새 일정을 받지 못했어요." : "최신 일정으로 갱신했어요.");
     }
 
     function updateHeader() {
@@ -754,10 +969,12 @@
         const k = b.dataset.profile;
         const active = state.activeProfile === k;
         b.className = `btn-tap py-1 rounded-lg border-2 text-xs font-extrabold ${active ? PROFILE_STYLES[k] : "bg-white border-slate-200 text-slate-400"}`;
+        b.textContent = `${PROFILE_LABELS[k]} 도감${canEdit(k) ? "" : " 👀"}`;
       });
+      applyEditLock();
       $("btnGlobalShiny").className = `btn-tap h-7 px-2 rounded-lg border text-[11px] font-bold ${globalShiny?"bg-amber-400 text-white border-amber-500":"bg-amber-50 text-amber-800 border-amber-300"}`;
       let o=0,n=0,s=0,sh=0;
-      Object.values(getProf()).forEach(r => { if (isOwned(r)) o++; if (r.normal) n++; if (r.shiny) s++; if (r.shadow) sh++; });
+      Object.values(getProf()).forEach(r => { if (isOwned(r)) o++; if (r.normal) n++; if (has(r,"shiny")) s++; if (has(r,"shadow")) sh++; });
       const pct = ((o/TOTAL)*100).toFixed(1);
       $("headerProgressText").textContent = `보유 ${o.toLocaleString()} / ${TOTAL.toLocaleString()}`;
       $("headerProgressPct").textContent = `${pct}%`;
@@ -774,7 +991,7 @@
       });
       ["Dex","Raid","Type","Quiz","Compare"].forEach(k => $("view"+k).classList.toggle("hidden", k.toLowerCase() !== t));
       if (t==="dex") renderDex();
-      if (t==="raid") renderRaid();
+      if (t==="raid") { renderRaid(); loadSchedule(); }
       if (t==="type") renderCalc();
       if (t==="quiz") { updateQuizUI(); if (!quizCur) nextQuiz(); }
       if (t==="compare") renderCompare();
@@ -793,7 +1010,7 @@
         const r = p[i];
         if (st==="owned" && !isOwned(r)) continue;
         if (st==="unowned" && isOwned(r)) continue;
-        if (["normal","shiny","shadow","lucky","favorite","evolved"].includes(st) && !r?.[st]) continue;
+        if (["normal","shiny","shadow","lucky","favorite","evolved"].includes(st) && !has(r, st)) continue;
         if (ty!=="all" && !getTypes(i).includes(ty)) continue;
         ids.push(i);
       }
@@ -815,14 +1032,14 @@
           <div class="text-[11px] font-extrabold text-center truncate">${getName(id)}</div>
           <div class="grid grid-cols-3 gap-0.5">
             <button type="button" data-q="${id}" data-f="normal" class="btn-tap py-1 rounded text-[10px] font-bold border ${r.normal?"bg-blue-500 text-white border-blue-500":"bg-slate-50 text-slate-500"}">일</button>
-            <button type="button" data-q="${id}" data-f="shiny" class="btn-tap py-1 rounded text-[10px] font-bold border ${r.shiny?"bg-amber-400 text-white border-amber-400":"bg-slate-50 text-slate-500"}">이</button>
-            <button type="button" data-q="${id}" data-f="shadow" class="btn-tap py-1 rounded text-[10px] font-bold border ${r.shadow?"bg-purple-600 text-white border-purple-600":"bg-slate-50 text-slate-500"}">그</button>
+            <button type="button" data-q="${id}" data-f="shiny" class="btn-tap py-1 rounded text-[10px] font-bold border ${has(r,"shiny")?"bg-amber-400 text-white border-amber-400":"bg-slate-50 text-slate-500"}">이</button>
+            <button type="button" data-q="${id}" data-f="shadow" class="btn-tap py-1 rounded text-[10px] font-bold border ${has(r,"shadow")?"bg-purple-600 text-white border-purple-600":"bg-slate-50 text-slate-500"}">그</button>
           </div>
         </div>`;
       }).join("");
       $("pokedexGrid").querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", e => {
         e.stopPropagation();
-        const r = getRec(+b.dataset.q); r[b.dataset.f] = !r[b.dataset.f];
+        const r = getRec(+b.dataset.q); toggleFlag(r, b.dataset.f);
         save(true); renderDex();
       }));
       $("pokedexGrid").querySelectorAll("[data-open]").forEach(c => c.addEventListener("click", () => openDetail(+c.dataset.open)));
@@ -860,15 +1077,16 @@
           </select>
           <label class="flex items-center gap-0.5"><input type="checkbox" data-ish="${i}" ${inst.shiny?"checked":""}/>✨</label>
           <label class="flex items-center gap-0.5"><input type="checkbox" data-isd="${i}" ${inst.shadow?"checked":""}/>그</label>
-          <input type="text" data-imemo="${i}" value="${inst.memo||""}" placeholder="메모" class="flex-1 min-w-[60px] h-7 px-1.5 rounded border" />
+          <input type="text" data-imemo="${i}" value="${esc(inst.memo)}" placeholder="메모" class="flex-1 min-w-[60px] h-7 px-1.5 rounded border" />
           <button type="button" data-idel="${i}" class="px-1.5 h-7 rounded bg-rose-50 text-rose-600 font-bold">삭제</button>
         </div>
       `).join("");
       el.querySelectorAll("[data-icp]").forEach(x => x.onchange = () => { r.instances[x.dataset.icp].cp = +x.value||0; save(true); renderInstances(r); });
       el.querySelectorAll("[data-istar]").forEach(x => x.onchange = () => { r.instances[x.dataset.istar].star = x.value; save(true); });
-      el.querySelectorAll("[data-ish]").forEach(x => x.onchange = () => { r.instances[x.dataset.ish].shiny = x.checked; save(true); });
-      el.querySelectorAll("[data-isd]").forEach(x => x.onchange = () => { r.instances[x.dataset.isd].shadow = x.checked; save(true); });
+      el.querySelectorAll("[data-ish]").forEach(x => x.onchange = () => { r.instances[x.dataset.ish].shiny = x.checked; save(true); renderDetail(); renderDex(); });
+      el.querySelectorAll("[data-isd]").forEach(x => x.onchange = () => { r.instances[x.dataset.isd].shadow = x.checked; save(true); renderDetail(); renderDex(); });
       el.querySelectorAll("[data-imemo]").forEach(x => x.onchange = () => { r.instances[x.dataset.imemo].memo = x.value; save(false); });
+      applyEditLock();
       el.querySelectorAll("[data-idel]").forEach(x => x.onclick = () => { r.instances.splice(+x.dataset.idel, 1); save(true); renderInstances(r); renderDex(); });
     }
 
@@ -886,8 +1104,8 @@
       $("detailTypes").innerHTML = types.length ? types.map(badge).join("") : `<span class="text-[10px] text-slate-400">불러오는 중...</span>`;
       const cls = (on, c) => `btn-tap py-1.5 rounded-lg border text-[10px] font-extrabold ${on?c:"bg-white text-slate-600 border-slate-200"}`;
       $("btnCatchNormal").className = cls(r.normal, "bg-blue-500 text-white border-blue-500");
-      $("btnCatchShiny").className = cls(r.shiny, "bg-amber-400 text-white border-amber-400");
-      $("btnCatchShadow").className = cls(r.shadow, "bg-purple-600 text-white border-purple-600");
+      $("btnCatchShiny").className = cls(has(r,"shiny"), "bg-amber-400 text-white border-amber-400");
+      $("btnCatchShadow").className = cls(has(r,"shadow"), "bg-purple-600 text-white border-purple-600");
       $("btnCatchLucky").className = cls(r.lucky, "bg-yellow-400 text-slate-900 border-yellow-500");
       $("detailCpInput").value = r.cp || "";
       $("detailStarSelect").value = r.star==="" ? "" : String(r.star);
@@ -897,46 +1115,49 @@
       if (!types.length) $("detailWeakness").innerHTML = "-";
       else {
         const m = calcMult(types);
-        const x4 = TYPES.filter(t => m[t.en]>=4).map(t => badge(t.en)).join(" ") || "-";
-        const x2 = TYPES.filter(t => m[t.en]===2).map(t => badge(t.en)).join(" ") || "-";
-        $("detailWeakness").innerHTML = `<div><b>4배 약점:</b> ${x4}</div><div><b>2배 약점:</b> ${x2}</div>`;
+        const x4 = TYPES.filter(t => m[t.en]===2.56).map(t => badge(t.en)).join(" ") || "-";
+        const x2 = TYPES.filter(t => m[t.en]===1.6).map(t => badge(t.en)).join(" ") || "-";
+        $("detailWeakness").innerHTML = `<div><b>2.56배 약점:</b> ${x4}</div><div><b>1.6배 약점:</b> ${x2}</div>`;
       }
     }
+
+    const tierLabel = b => b.tier==="mega" ? "메가" : b.tier==="shadow" ? (b.star ? `${b.star}성 그림자` : "그림자") : b.tier==="low" ? (b.star ? `${b.star}성` : "일반") : "5성 전설";
 
     function openRaidDetail(b) {
       const types = b.types?.length ? b.types : getTypes(b.id);
       const m = calcMult(types);
-      const guide = RAID_CP_GUIDE[b.id] || {
+      const guide = { ...(RAID_CP_GUIDE[b.id] || {
         cp: "정보 준비 중",
         cp100: "-",
         boost: "정보 준비 중",
         boost100: "-",
-        min: b.tier === "mega" ? "2~5명" : "3~6명",
+        min: b.star === 1 ? "1명" : b.tier === "low" ? "1~3명" : b.tier === "mega" ? "2~5명" : "3~6명",
         shiny: "도감 확인",
         note: "약점 타입 카운터 6마리로 편성"
-      };
-      const weathers = [...new Set(TYPES.filter(t => (m[t.en]||1) >= 2).map(t => WEATHER_BY_TYPE[t.en]).filter(Boolean))];
+      }), ...(b.cp || {}), shiny: b.shiny ? "✨ 이로치 가능" : b.sure ? "이로치 없음" : "이로치는 시작 후 확인" };
+      const weathers = b.weathers?.length ? b.weathers : [...new Set(types.map(t => WEATHER_BY_TYPE[t]).filter(Boolean))]; // 보스 타입의 부스트 날씨
 
-      $("rdTierBadge").textContent = b.tier==="mega"?"메가 레이드":b.tier==="shadow"?"그림자 레이드":"5성 전설";
+      $("rdTierBadge").textContent = tierLabel(b) + " 레이드";
       $("rdBossName").textContent = b.name;
       $("rdBossNum").textContent = `#${String(b.id).padStart(4,"0")}`;
-      $("rdBossImg").src = imgUrl(b.id);
+      $("rdBossImg").onerror = () => { $("rdBossImg").onerror = null; $("rdBossImg").src = imgUrl(b.id); };
+      $("rdBossImg").src = b.img || imgUrl(b.id);
       $("rdStatusBadge").textContent = b.status==="active"?"진행 중":"예정";
       $("rdStatusBadge").className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.status==="active"?"bg-emerald-100 text-emerald-700":"bg-amber-100 text-amber-800"}`;
       $("rdDateText").textContent = b.date;
       $("rdShinyInfo").textContent = guide.shiny;
       $("rdBossTypes").innerHTML = types.length ? types.map(badge).join("") : `<span class="text-[10px] text-slate-400">타입 정보 없음</span>`;
 
-      $("rdCpNormal").textContent = guide.cp;
+      $("rdCpNormal").textContent = (b.tier==="shadow" && guide.cpShadow) || guide.cp;
       $("rdCp100").textContent = `100% IV: ${guide.cp100}`;
-      $("rdCpBoost").textContent = guide.boost;
-      $("rdBoostWeather").textContent = `추천 날씨: ${weathers.join(", ") || "-"}`;
+      $("rdCpBoost").textContent = (b.tier==="shadow" && guide.boostShadow) || guide.boost;
+      $("rdBoostWeather").textContent = `부스트 날씨: ${weathers.join(", ") || "-"}`;
       $("rdMinPlayers").textContent = `권장 ${guide.min}`;
       $("rdNoteText").textContent = guide.note;
 
-      const x4 = TYPES.filter(t => (m[t.en]||1)>=4).map(t => badge(t.en)+`<b class="ml-0.5 text-rose-700">4x</b>`);
-      const x2 = TYPES.filter(t => (m[t.en]||1)===2).map(t => badge(t.en)+`<b class="ml-0.5 text-orange-700">2x</b>`);
-      const resList = TYPES.filter(t => (m[t.en]||1)<1).map(t => badge(t.en)+`<b class="ml-0.5 text-slate-600">${m[t.en]}x</b>`);
+      const x4 = TYPES.filter(t => m[t.en]===2.56).map(t => badge(t.en)+`<b class="ml-0.5 text-rose-700">2.56x</b>`);
+      const x2 = TYPES.filter(t => m[t.en]===1.6).map(t => badge(t.en)+`<b class="ml-0.5 text-orange-700">1.6x</b>`);
+      const resList = TYPES.filter(t => m[t.en]<1).map(t => badge(t.en)+`<b class="ml-0.5 text-slate-600">${m[t.en]}x</b>`);
       $("rdWeakBadges").innerHTML = `<span class="font-bold text-rose-700 mr-1">약점:</span>` + ([...x4, ...x2].join(" ") || `<span class="text-slate-400">없음</span>`);
       $("rdResistBadges").innerHTML = `<span class="font-bold text-slate-600 mr-1">내성:</span>` + (resList.join(" ") || `<span class="text-slate-400">없음</span>`);
 
@@ -948,26 +1169,37 @@
         switchTab("type");
       };
 
+      // 자기 타입 공격이 보스에게 주는 가장 큰 배율과 그 타입
+      const bestHit = ts => ts.reduce((o, t) => m[t] > o.bm ? { bm:m[t], bt:t } : o, { bm:0, bt:"" });
+      const hitWeight = v => 2 ** Math.round(Math.log(v || 1) / Math.log(1.6));
+      const hitReason = x => !x.bt ? "타입 정보 없음" : x.bm > 2 ? `보스가 ${TMAP[x.bt].ko}에 아주 약해요` : x.bm > 1 ? `보스가 ${TMAP[x.bt].ko}에 약해요` : x.bm === 1 ? "보통 피해" : "잘 안 통해요";
+      const myReason = x => [hitReason(x), x.star ? `${x.star}성` : "", x.cp ? "" : "CP 입력 필요"].filter(Boolean).join(" · ");
+      const allReason = x => hitReason(x) + (x.p>=95 ? " · 화력 최상급" : "");
+      const reasonLine = t => `<div class="w-full text-[10px] text-slate-600 pl-5">💡 ${t}</div>`;
       const p = getProf(), mine = [];
       Object.entries(p).forEach(([id, r]) => {
         if (!isOwned(r)) return;
-        const ts = getTypes(+id), bm = ts.length ? Math.max(...ts.map(t => m[t]||1)) : 1;
-        const maxCp = Math.max(Number(r.cp)||0, ...(r.instances||[]).map(i => Number(i.cp)||0));
-        const sc = (bm*1000 + (Number(r.star)||0)*80 + maxCp*0.25) * (r.shadow?1.15:1);
-        mine.push({id:+id, bm, cp:maxCp, star:r.star, sh:r.shadow, sc});
+        const { bm, bt } = bestHit(getTypes(+id));
+        // 개체 기록이 있으면 마리별로 계산하고, 가장 좋은 한 마리를 후보로 씀
+        const cands = (r.instances||[]).map(x => ({ cp:Number(x.cp)||0, star:x.star, sh:x.shadow }));
+        if (!cands.length || r.cp || (r.star ?? "") !== "") cands.push({ cp:Number(r.cp)||0, star:r.star, sh:r.shadow });
+        const best = cands.map(c => ({ ...c, sc:(hitWeight(bm)*1000 + (Number(c.star)||0)*80 + c.cp*0.25) * (c.sh?1.15:1) })).sort((x,y) => y.sc - x.sc)[0];
+        mine.push({ id:+id, bm, bt, ...best });
       });
       mine.sort((a,b) => b.sc - a.sc);
       $("rdMyTop6").innerHTML = mine.slice(0,6).map((x,i) => `
-        <div class="bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
+        <div class="bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
           <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${getName(x.id)}</b> ${x.sh?"<span class='text-[10px] text-purple-600 font-bold'>그림자</span>":""}</span>
-          <span class="text-[10px] font-bold">CP ${x.cp||"-"} / ${x.bm}x</span>
+          <span class="text-[10px] font-bold">CP ${x.cp||"-"} / ${x.bm}배</span>
+          ${reasonLine(myReason(x))}
         </div>`).join("") || `<div class="text-xs text-slate-400">보유 포켓몬이 없습니다.</div>`;
 
-      const all = COUNTERS.map(x => ({...x, bm: Math.max(...x.types.map(t => m[t]||1))})).sort((a,b) => (b.bm*100+b.p)-(a.bm*100+a.p)).slice(0,6);
+      const all = COUNTERS.map(x => ({...x, ...bestHit(x.types)})).sort((a,b) => (hitWeight(b.bm)*100+b.p)-(hitWeight(a.bm)*100+a.p)).slice(0,6);
       $("rdAllTop6").innerHTML = all.map((x,i) => `
-        <div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
+        <div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between text-xs cursor-pointer" data-rd-dex="${x.id}">
           <span class="flex items-center gap-1.5"><b>${i+1}.</b><img src="${imgUrl(x.id)}" class="w-6 h-6 object-contain"/><b>${x.name}</b></span>
           <span class="font-bold text-rose-600">${x.bm}배</span>
+          ${reasonLine(allReason(x))}
         </div>`).join("");
 
       $("raidDetailModal").querySelectorAll("[data-rd-dex]").forEach(el => el.onclick = () => {
@@ -978,30 +1210,40 @@
     }
 
     function renderRaid() {
+      buildSchedule();
+      renderScheduleInfo();
       $("btnRaidSubBoss").className = `btn-tap py-1.5 rounded-lg border text-xs font-extrabold ${raidSub==="boss"?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`;
       $("btnRaidSubWeekly").className = `btn-tap py-1.5 rounded-lg border text-xs font-extrabold ${raidSub==="weekly"?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`;
       $("raidFilterBar").classList.toggle("hidden", raidSub!=="boss");
       document.querySelectorAll("[data-raid-filter]").forEach(b => b.className = `btn-tap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold ${b.dataset.raidFilter===raidFilter?"bg-orange-500 text-white border-orange-500":"bg-white text-slate-600"}`);
       if (raidSub==="weekly") {
-        $("raidContent").innerHTML = WEEKLY.map(e => `<div class="bg-white rounded-xl border border-orange-200 p-3"><div class="flex justify-between"><b class="text-xs">${e.title}</b><span class="text-[10px] text-orange-700 font-bold">${e.date}</span></div><div class="text-[11px] text-slate-600 mt-1">${e.desc}</div></div>`).join("");
+        $("raidContent").innerHTML = WEEKLY.map(e => e.head
+          ? `<h3 class="md:col-span-2 text-xs font-extrabold text-orange-800 pt-1">${e.head}</h3>`
+          : `<div class="bg-white rounded-xl border ${e.active?"border-emerald-300":"border-orange-200"} p-3">
+              <div class="flex items-center gap-1.5 text-[10px] font-bold"><span class="px-1.5 py-0.5 rounded-full bg-orange-50 text-orange-700">${e.kind}</span>${e.active?`<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">진행 중</span>`:""}</div>
+              <div class="text-xs font-extrabold mt-1">${esc(e.title)}</div>
+              <div class="text-[11px] text-orange-700 font-bold mt-0.5">${e.date}</div>
+              ${e.desc?`<div class="text-[11px] text-slate-600 mt-0.5">${esc(e.desc)}</div>`:""}
+              ${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener" class="text-[10px] text-blue-600 font-bold">자세히 (영어) ↗</a>`:""}
+            </div>`).join("") || emptySchedule("예정된 이벤트가 없어요.");
         return;
       }
       const list = RAID_BOSSES.filter(b => raidFilter==="all" || b.status===raidFilter || b.tier===raidFilter);
-      $("raidContent").innerHTML = list.map(b => {
-        const g = RAID_CP_GUIDE[b.id];
+      $("raidContent").innerHTML = list.map((b, i) => {
+        const g = b.cp || RAID_CP_GUIDE[b.id];
         return `
-        <div class="bg-white rounded-xl border border-orange-200 p-2.5 flex items-center gap-3 cursor-pointer" data-rb="${b.id}">
-          <img src="${imgUrl(b.id)}" class="w-14 h-14 object-contain" alt=""/>
+        <div class="bg-white rounded-xl border border-orange-200 p-2.5 flex items-center gap-3 cursor-pointer" data-rb="${i}">
+          <img src="${esc(b.img||imgUrl(b.id))}" onerror="this.onerror=null;this.src='${imgUrl(b.id)}'" class="w-14 h-14 object-contain" alt=""/>
           <div class="flex-1 min-w-0">
-            <div class="text-[10px] font-bold text-orange-600">${b.tier==="mega"?"메가":b.tier==="shadow"?"그림자":"5성 전설"} · ${b.date}</div>
-            <div class="text-sm font-extrabold">${b.name}</div>
+            <div class="text-[10px] font-bold text-orange-600">${tierLabel(b)} · ${b.status==="active"?"진행 중":"예정"} · ${b.date}</div>
+            <div class="text-sm font-extrabold">${esc(b.name)}</div>
             <div class="flex flex-wrap items-center gap-1 mt-0.5">${b.types.map(badge).join("")}${g?`<span class="text-[10px] text-slate-500 font-bold">100% ${g.cp100}</span>`:""}</div>
           </div>
           <span class="text-xs font-bold text-orange-600">상세 ▶</span>
         </div>`;
-      }).join("");
+      }).join("") || emptySchedule("조건에 맞는 레이드가 없어요.");
       $("raidContent").querySelectorAll("[data-rb]").forEach(c => c.addEventListener("click", () => {
-        const b = RAID_BOSSES.find(x => x.id === +c.dataset.rb);
+        const b = list[+c.dataset.rb];
         if (b) openRaidDetail(b);
       }));
     }
@@ -1018,7 +1260,7 @@
       if (!calcSel.length) { $("calcResult").textContent = "위에서 타입을 선택하세요."; return; }
       const m = calcMult(calcSel);
       const grp = fn => TYPES.filter(t => fn(m[t.en])).map(t => badge(t.en)).join(" ") || "-";
-      $("calcResult").innerHTML = `<div><b>4배:</b> ${grp(v=>v>=4)}</div><div><b>2배:</b> ${grp(v=>v===2)}</div><div><b>반감(0.5배):</b> ${grp(v=>v===0.5)}</div><div><b>무효(0배):</b> ${grp(v=>v===0)}</div>`;
+      $("calcResult").innerHTML = [[2.56,"2.56배 (큰 약점)"],[1.6,"1.6배 (약점)"],[0.625,"0.625배 (반감)"],[0.391,"0.391배 (크게 반감)"],[0.244,"0.244배 (거의 안 통함)"]].map(([x,l]) => `<div><b>${l}:</b> ${grp(v=>v===x)}</div>`).join("");
     }
 
     function updateQuizUI() {
@@ -1135,7 +1377,7 @@
     $("btnDetailFavorite").onclick = () => { const r=getRec(detailId); r.favorite=!r.favorite; save(true); renderDetail(); renderDex(); };
     $("btnDetailCry").onclick = () => new Audio(cryUrl(detailId)).play().catch(()=>{});
     [["btnCatchNormal","normal"],["btnCatchShiny","shiny"],["btnCatchShadow","shadow"],["btnCatchLucky","lucky"]].forEach(([bid,f]) => {
-      $(bid).onclick = () => { const r=getRec(detailId); r[f]=!r[f]; save(true); renderDetail(); renderDex(); };
+      $(bid).onclick = () => { const r=getRec(detailId); toggleFlag(r, f); save(true); renderDetail(); renderDex(); };
     });
     $("detailCpInput").onchange = () => { getRec(detailId).cp = +$("detailCpInput").value || 0; save(true); };
     $("detailStarSelect").onchange = () => { getRec(detailId).star = $("detailStarSelect").value; save(true); };
@@ -1179,19 +1421,21 @@
     $("btnPreloadStop").onclick = () => { abortPre = true; };
     const dl = (txt, fn, mime) => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:mime})); a.download=fn; a.click(); };
     $("btnExportCsv").onclick = () => {
-      const p=getProf(), rows=["번호,이름,일반,이로치,그림자,반짝이,CP,성급,강화,진화,즐겨찾기"];
-      for (let i=1;i<=TOTAL;i++) { const r=p[i]||{}; rows.push(`${i},"${getName(i)}",${r.normal?1:0},${r.shiny?1:0},${r.shadow?1:0},${r.lucky?1:0},${r.cp||0},${r.star||""},${r.power||0},${r.evolved?1:0},${r.favorite?1:0}`); }
+      const p=getProf(), rows=["번호,이름,일반,이로치,그림자,반짝이,CP,성급,강화,진화,즐겨찾기,개체수,개체기록"];
+      for (let i=1;i<=TOTAL;i++) { const r=p[i]||{}, ins=r.instances||[];
+        const memo = ins.map((x,n) => `${n+1}) ` + [`CP${Number(x.cp)||0}`, (x.star ?? "")!=="" ? `${x.star}성` : "", x.shiny?"이로치":"", x.shadow?"그림자":"", String(x.memo||"").trim()].filter(Boolean).join(" ")).join(" / ").replace(/"/g,'""');
+        rows.push(`${i},"${getName(i)}",${r.normal?1:0},${has(r,"shiny")?1:0},${has(r,"shadow")?1:0},${r.lucky?1:0},${r.cp||0},${r.star||""},${r.power||0},${r.evolved?1:0},${r.favorite?1:0},${ins.length},"${memo}"`); }
       dl("\uFEFF"+rows.join("\n"), `pokebox_${state.activeProfile}.csv`, "text/csv;charset=utf-8");
     };
     $("btnExportJson").onclick = () => dl(JSON.stringify(state,null,2), "tt_pokebox_backup.json", "application/json");
     $("inputImportJson").onchange = e => {
       const f = e.target.files?.[0]; if (!f) return;
       const rd = new FileReader();
-      rd.onload = () => { try { const j=JSON.parse(rd.result); if (j.profiles) { state=j; PROFILE_ORDER.forEach(k=>{if(!state.profiles[k])state.profiles[k]={};}); if(!PROFILE_ORDER.includes(state.activeProfile))state.activeProfile="dad"; save(true); renderDex(); toast("복원 완료!"); } } catch { toast("잘못된 파일입니다."); } };
+      rd.onload = () => { try { const j=JSON.parse(rd.result); if (j.profiles) { state=j; PROFILE_ORDER.forEach(k=>{if(!state.profiles[k])state.profiles[k]={};}); if(!PROFILE_ORDER.includes(state.activeProfile))state.activeProfile="dad"; save(true); renderDex(); toast(!owner.who || owner.who==="all" ? "복원 완료!" : "내 도감만 복원했어요."); } } catch { toast("잘못된 파일입니다."); } };
       rd.readAsText(f); e.target.value="";
     };
     $("btnResetProfile").onclick = () => {
-      askConfirm("프로필 초기화", "현재 프로필의 모든 도감 기록을 삭제하시겠습니까?", () => {
+      askConfirm("프로필 초기화", "현재 프로필의 모든 도감 기록을 삭제하시겠습니까? 가족 공유에 연결되어 있으면 다른 가족 기기에서도 함께 삭제됩니다.", () => {
         state.profiles[state.activeProfile]={}; save(true); renderDex(); toast("초기화 완료");
       });
     };
@@ -1212,8 +1456,8 @@
 
     updateHeader();
     switchTab("dex");
-    loadDailyRaids();
-    loadWeeklyEvents();
+    loadSchedule();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadSchedule(); });
   })();
   </script>
 
@@ -1240,19 +1484,43 @@
 
     $("fCode").value = cfg.familyCode || "";
     $("fNick").value = cfg.nickname || "";
+    $("fOwner").value = window.TTDex.getOwner().who === "none" ? "" : window.TTDex.getOwner().who;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     const setSt = m => { $("fStatus").textContent = "상태: " + m; };
+    let members = [];
+    const escHtml = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    // 아빠·엄마·태경·태희 도감을 각각 한 줄씩 표시
+    const renderMembers = () => {
+      const who = k => { const m = members.filter(x => x.owner === k).sort((a, b) => (b.ownerAt||0) - (a.ownerAt||0))[0]; return m ? escHtml(m.nickname||"익명") : "-"; };
+      const rows = window.TTDex.counts().map(c => `<tr><td><b>${c.label}</b></td><td>${c.owned}종</td><td>${c.shiny}종</td><td>${who(c.key)}</td></tr>`).join("");
+      const devices = members.map(m => escHtml(m.nickname||"익명") + (!m.dex ? " (새 버전 필요)" : m.owner === "all" ? " (공용)" : "")).join(", ");
+      $("fp-members").innerHTML = `<table class="w-full border-collapse compact-table"><thead><tr class="bg-slate-100"><th>도감</th><th>보유</th><th>이로치</th><th>수정하는 기기</th></tr></thead><tbody>${rows}</tbody></table><div class="text-[11px] text-slate-500">연결된 기기: ${devices || "없음"}</div>`;
+    };
+    window.TTDex.onMerged = renderMembers;
+    let ready = () => {}, whenReady = Promise.resolve();
     const sub = code => {
+      whenReady = new Promise(r => { ready = r; });
       unsubs.forEach(u => u()); unsubs = [];
       if (!user || !code || code.length < 6) return;
 
+      let firstSnap = true;
       unsubs.push(onSnapshot(collection(db, "families", code, "members"), snap => {
-        const rows = snap.docs.map(d => d.data()).map(m => `<tr><td><b>${m.nickname||"익명"}</b></td><td>${(m.caught||[]).length}종</td><td>${(m.shiny||[]).length}종</td></tr>`).join("");
-        $("fp-members").innerHTML = rows ? `<table class="w-full border-collapse compact-table"><thead><tr class="bg-slate-100"><th>닉네임</th><th>보유</th><th>이로치</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="text-slate-400">아직 구성원이 없습니다.</div>`;
+        members = snap.docs.map(d => ({ ...d.data(), uid: d.id }));
+        // 같은 도감의 주인을 나중에 가져간 기기가 있으면 이 기기는 보기 전용으로 바뀜
+        const me = window.TTDex.getOwner(), taken = window.TTDex.labels[me.who] && members.find(m => m.uid !== user.uid && m.owner === me.who && (m.ownerAt||0) > me.at);
+        if (taken) {
+          window.TTDex.setOwner("none");
+          $("fOwner").value = "";
+          setSt(`${window.TTDex.labels[me.who]} 도감 주인이 "${taken.nickname||"익명"}" 기기로 바뀌었어요.`);
+          push().catch(() => {});
+        }
+        members.forEach(m => window.TTDex.merge(m.dex));
+        renderMembers();
+        if (firstSnap) { firstSnap = false; ready(); push().catch(e => setSt("저장 오류: "+e.message)); }
       }, e => setSt("구성원 오류: "+e.message)));
 
       unsubs.push(onSnapshot(collection(db, "families", code, "trades"), snap => {
@@ -1301,13 +1569,13 @@
         });
       }, e => setSt("레이드 오류: "+e.message)));
 
-      setSt(`연결됨 (${code})`);
+      setSt(window.TTDex.getOwner().who ? `연결됨 (${code})` : `연결됨 (${code}) · 도감 주인을 선택하고 저장해 주세요`);
     };
 
     const push = async () => {
       if (!user || !cfg.familyCode || cfg.familyCode.length<6) return;
       await setDoc(doc(db, "families", cfg.familyCode, "members", user.uid), {
-        nickname: cfg.nickname||"익명", caught: cfg.caught||[], shiny: cfg.shiny||[], updatedAt: serverTimestamp()
+        nickname: cfg.nickname||"익명", caught: cfg.caught||[], shiny: cfg.shiny||[], dex: window.TTDex.exportAll(), owner: window.TTDex.getOwner().who, ownerAt: window.TTDex.getOwner().at, updatedAt: serverTimestamp()
       }, { merge: true });
     };
 
@@ -1316,7 +1584,26 @@
       if (code.length<6) return alert("가족 코드는 6자 이상 입력해 주세요.");
       cfg = { ...cfg, familyCode: code, nickname: $("fNick").value.trim()||"익명" };
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-      try { sub(code); await push(); setSt(`저장 및 연결 완료 (${code})`); } catch (e) { setSt("오류: "+e.message); }
+      const who = $("fOwner").value, label = window.TTDex.labels[who];
+      if (!who) return alert("이 기기의 도감 주인을 선택해 주세요.");
+      if (!user) return setSt("아직 연결 중이에요. 잠시 후 다시 눌러 주세요.");
+      try {
+        setSt("연결 중...");
+        sub(code);
+        const online = await Promise.race([whenReady.then(() => true), new Promise(r => setTimeout(() => r(false), 10000))]);
+        if (!online) return setSt("연결하지 못했어요. 도감 주인은 바뀌지 않았어요.");
+        const finish = async () => {
+          try {
+            if (window.TTDex.getOwner().who !== who) window.TTDex.setOwner(who);
+            await push(); renderMembers();
+            setSt(`저장 및 연결 완료 (${code}) · ${label ? label + " 도감만 수정" : "모든 도감 수정"}`);
+          } catch (e) { setSt("오류: "+e.message); }
+        };
+        const other = label && window.TTDex.getOwner().who !== who && members.find(m => m.uid !== user.uid && m.owner === who);
+        if (!other) return finish();
+        setSt("도감 주인을 확인해 주세요.");
+        window.TTDex.confirm("도감 주인 바꾸기", `${label} 도감은 지금 "${other.nickname||"익명"}" 기기가 수정하고 있어요. 이 기기로 바꾸면 그 기기는 보기만 할 수 있어요. 바꿀까요?`, finish);
+      } catch (e) { setSt("오류: "+e.message); }
     };
 
     $("fTrAdd").onclick = async () => {
@@ -1344,7 +1631,7 @@
         cfg = { ...cfg, ...partial };
         localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
         clearTimeout(syncT);
-        syncT = setTimeout(() => { push().catch(()=>{}); }, 2000);
+        syncT = setTimeout(() => { push().catch(e => setSt("저장 오류: "+e.message)); }, 2000);
       }
     };
 
